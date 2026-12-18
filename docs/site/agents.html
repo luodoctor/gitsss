@@ -57,12 +57,18 @@
 
       <div class="callout callout-note">
         <span class="callout-label">权威规则</span>
-        <p>根目录 <code>AGENTS.md</code> 是仓库执行规则的权威来源。本页解释其工作方式，不能替代或放宽其中的要求；冲突时以 <code>AGENTS.md</code> 为准。</p>
+        <p>现行工程规范、平台兼容边界和产品行为在 <code>openspec/specs/</code> 维护。根目录 AGENTS.md 和贡献指南仅提供入口。使用手册描述具体操作，归档保留历史决策。</p>
       </div>
+      <h2 id="openspec">用 OpenSpec 维护变更</h2>
+      <ol>
+        <li>在仓库根目录运行 <code>openspec list --specs</code> 与 <code>openspec list</code>。本次采用 OpenSpec CLI 2.3.0。阅读 engineering-workflow、platform-compatibility 和相关能力。</li>
+        <li>用 <code>openspec new change &lt;name&gt;</code> 建立变更，按 <code>openspec status --change &lt;name&gt;</code> 完成提案、规格增量、设计和验收任务。任务与功能、测试、帮助一并交付。</li>
+        <li>用 <code>openspec validate --all --strict</code> 检查一致性。行为验收完成后执行 <code>openspec archive &lt;name&gt;</code>，核对现行规范并再次校验。</li>
+      </ol>
 
       <h2>运行交接</h2><p>先读取健康检查、迁移 JSON 计划、仓库 refs 与组织权限，再执行显式写入。Gitea 3000 与 GitSSS 5030 并行期间禁止自动切换端口；切换等待管理员通知。对 Actions 先读取队列和 Runner 状态；试运行关闭内置 Runner，保护现有发布流程。令牌仅从受保护文件读取，禁止进入提示词、命令参数、报告和提交。</p><h2>开始工作前</h2>
       <ol>
-        <li>读取根目录 <code>AGENTS.md</code> 与目标目录内更具体的 <code>AGENTS.md</code>（如存在）。</li>
+        <li>读取本次涉及的 OpenSpec 能力及尚未归档的变更。</li>
         <li>执行 <code>task help</code>，确认可用本地开发目标。</li>
         <li>检查 <code>git status --short --branch</code>；保留与任务无关的已有改动。</li>
         <li>阅读与任务相邻的实现、测试、配置和文档；不要凭旧上下文推断当前行为。</li>
@@ -95,7 +101,7 @@
       </ul>
 
       <h2>兼容基线</h2>
-      <p>Git 协议、数据库结构与迁移、存储路径、Git LFS、API、Actions 工作流目录、配置键和环境变量别名都是兼容性契约。保持根目录 <code>AGENTS.md</code> 与平台改动面稳定；若确需扩大规则或平台变更，必须先记录范围、迁移/回滚路径和兼容性影响，并保留旧标识直到明确迁移。</p>
+      <p>Git 协议、数据库结构与迁移、存储路径、Git LFS、API、Actions 工作流目录、配置键和环境变量别名都是兼容性契约。保持<code>openspec/specs/</code> 与平台改动面稳定；若确需扩大规则或平台变更，必须先记录范围、迁移/回滚路径和兼容性影响，并保留旧标识直到明确迁移。</p>
 
       <h2>实现与验证</h2>
       <p>遵循 <a href="extensions.html">扩展功能</a>中的分层路径，优先给可独立验证的逻辑写单元测试。按改动范围执行命令：</p>
@@ -116,7 +122,7 @@
         <li>对应的 <code>docs/</code> Markdown 原始说明；</li>
         <li>对应的 <code>docs/site/</code> HTML 页面；</li>
         <li>新页面的 <a href="index.html">文档首页</a>条目和每页侧边导航；</li>
-        <li>影响协作规则时的本页与根目录 <code>AGENTS.md</code>。</li>
+        <li>影响协作规则时的本页与<code>openspec/specs/</code>。</li>
       </ul>
 
       <h2>GitHub neko233-com/vbox 验证</h2>

@@ -36,45 +36,58 @@ func WorkspaceSearch(ctx *context.Context) {
 		ctx.JSON(http.StatusOK, rows)
 		return
 	}
+	kind := ctx.FormString("kind")
+	if kind != "" && kind != "repos" && kind != "issues" && kind != "orgs" {
+		ctx.HTTPError(http.StatusBadRequest)
+		return
+	}
 	opts := repo_model.SearchRepoOptions{Actor: ctx.Doer, Keyword: query, Private: true, AllPublic: true, AllLimited: true, OrderBy: db.SearchOrderByAlphabetically}
-	opts.Page, opts.PageSize = 1, 8
-	repos, _, err := repo_model.SearchRepository(ctx, opts)
-	if err != nil {
-		ctx.ServerError("SearchRepository", err)
-		return
-	}
-	for _, repo := range repos {
-		rows = append(rows, workspaceSearchRow{Title: repo.FullName(), URL: repo.Link(), Kind: "repos"})
-	}
-	opts.Keyword = ""
-	opts.Page, opts.PageSize = 0, 0
-	ids, _, err := repo_model.SearchRepositoryIDs(ctx, opts)
-	if err != nil {
-		ctx.ServerError("SearchRepositoryIDs", err)
-		return
-	}
-	if len(ids) > 0 {
-		options := &issue_indexer.SearchOptions{Keyword: query, RepoIDs: ids, IsClosed: optional.None[bool](), SortBy: issue_indexer.SortByCreatedDesc}
-		options.Paginator = &db.ListOptions{Page: 1, PageSize: 8}
-		issueIDs, _, err := issue_indexer.SearchIssues(ctx, options)
+	if kind == "" || kind == "repos" {
+		opts.Page, opts.PageSize = 1, 8
+		repos, _, err := repo_model.SearchRepository(ctx, opts)
 		if err != nil {
-			ctx.ServerError("SearchIssues", err)
+			ctx.ServerError("SearchRepository", err)
 			return
 		}
-		issues, err := issues_model.GetIssuesByIDs(ctx, issueIDs, true)
+		for _, repo := range repos {
+			rows = append(rows, workspaceSearchRow{Title: repo.FullName(), URL: repo.Link(), Kind: "repos"})
+		}
+	}
+	if kind == "" || kind == "issues" {
+		opts.Keyword = ""
+		opts.Page, opts.PageSize = 0, 0
+		ids, _, err := repo_model.SearchRepositoryIDs(ctx, opts)
 		if err != nil {
-			ctx.ServerError("GetIssuesByIDs", err)
+			ctx.ServerError("SearchRepositoryIDs", err)
 			return
 		}
-		for _, issue := range issues {
-			if err := issue.LoadRepo(ctx); err != nil {
-				continue
+		if len(ids) > 0 {
+			options := &issue_indexer.SearchOptions{Keyword: query, RepoIDs: ids, IsClosed: optional.None[bool](), SortBy: issue_indexer.SortByCreatedDesc}
+			options.Paginator = &db.ListOptions{Page: 1, PageSize: 8}
+			issueIDs, _, err := issue_indexer.SearchIssues(ctx, options)
+			if err != nil {
+				ctx.ServerError("SearchIssues", err)
+				return
 			}
-			permission, err := access_model.GetDoerRepoPermission(ctx, issue.Repo, ctx.Doer)
-			if err == nil && permission.CanReadIssuesOrPulls(issue.IsPull) {
-				rows = append(rows, workspaceSearchRow{Title: issue.Title, URL: issue.Link(), Kind: "issues"})
+			issues, err := issues_model.GetIssuesByIDs(ctx, issueIDs, true)
+			if err != nil {
+				ctx.ServerError("GetIssuesByIDs", err)
+				return
+			}
+			for _, issue := range issues {
+				if err := issue.LoadRepo(ctx); err != nil {
+					continue
+				}
+				permission, err := access_model.GetDoerRepoPermission(ctx, issue.Repo, ctx.Doer)
+				if err == nil && permission.CanReadIssuesOrPulls(issue.IsPull) {
+					rows = append(rows, workspaceSearchRow{Title: issue.Title, URL: issue.Link(), Kind: "issues"})
+				}
 			}
 		}
+	}
+	if kind != "" && kind != "orgs" {
+		ctx.JSON(http.StatusOK, rows)
+		return
 	}
 	orgs, err := organization.GetUserOrgsList(ctx, ctx.Doer)
 	if err != nil {

@@ -1,5 +1,9 @@
 # Workspace navigation and date/time controls
 
+## Workspace shortcuts
+
+Open Ctrl+K or Cmd+K. Filter by repo:, issue: or org:, or type > for local pages. Repository shortcuts include #12 for an issue, !12 for a pull request and 7–64 hexadecimal digits for a commit. Issue and review filters support assignment, authorship, mentions and review status. All resets the list.
+
 ## Organization service links
 
 Organization links sit directly below Repositories in the organization sidebar, with a colored link icon. Service cards show the name, address, shared/personal scope and a new-tab action. Favicons are requested lazily by the visitor's browser from the target origin's `/favicon.ico`, without URL query strings, credentials or referrers. The GitSSS server does not fetch or proxy link targets. Unavailable icons, mixed-content HTTP targets on HTTPS pages and disabled JavaScript retain bundled fallback icons. Link destinations, visibility and editor permissions remain unchanged; saving refreshes icons while preserving another editor's draft.

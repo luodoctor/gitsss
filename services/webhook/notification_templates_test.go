@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -127,4 +128,50 @@ func TestNotificationSyncOnly(t *testing.T) {
 	p.TotalCommits = 1
 	p.Ref = "refs/heads/feature"
 	assert.False(t, syncOnly(p))
+}
+
+func TestNotificationPreview(t *testing.T) {
+	sample := PushSample{Repository: "org/example", Branch: "main", Login: "dev", Name: "开发", Message: "fix: search"}
+	tpl := progressTemplate()
+	m, err := PreviewPush(tpl, sample)
+	require.NoError(t, err)
+	assert.Equal(t, "main | 1234567890ab | dev (开发)", m.Signature)
+	assert.Equal(t, "fix: search", m.Body)
+	for _, tc := range []struct{ branch, login, message, reason string }{
+		{"dev", "dev", "fix", "branch"}, {"main", "robot_sync", "fix", "actor"}, {"main", "dev", "Merge branch 'main' of https://example.org/org/example", "sync"},
+	} {
+		sample.Branch, sample.Login, sample.Message = tc.branch, tc.login, tc.message
+		m, err = PreviewPush(tpl, sample)
+		require.NoError(t, err)
+		assert.Equal(t, tc.reason, m.Reason)
+	}
+	assert.Equal(t, "new", progressSubject(sample.Message, []any{map[string]any{"message": "old"}, map[string]any{"message": "new"}}))
+}
+
+func TestNotificationBindBatch(t *testing.T) {
+	require.NoError(t, unittest.PrepareTestDatabase())
+	ctx := t.Context()
+	var ids []string
+	for range 2 {
+		h := &model.Webhook{Type: wh.FEISHU, RepoID: 1, IsActive: true, Events: "{}", URL: "https://example.org/feishu-test", Meta: `{"other":41,"notification":{"unknown":true,"repository_filter":"org/*"}}`}
+		require.NoError(t, model.CreateWebhook(ctx, h))
+		ids = append(ids, strconv.FormatInt(h.ID, 10)+":")
+	}
+	rows, err := NotificationBindings(ctx, wh.FEISHU)
+	require.NoError(t, err)
+	require.GreaterOrEqual(t, len(rows), 2)
+	a, b := rows[len(rows)-2], rows[len(rows)-1]
+	require.True(t, a.Overlap && b.Overlap)
+	require.Error(t, BindNotifications(ctx, wh.FEISHU, progressID, []string{ids[0], ids[1] + "changed"}))
+	original, err := model.GetWebhookByID(ctx, a.ID)
+	require.NoError(t, err)
+	require.NotContains(t, original.Meta, progressID)
+	require.NoError(t, BindNotifications(ctx, wh.FEISHU, progressID, ids))
+	require.Error(t, BindNotifications(ctx, wh.FEISHU, progressID, ids))
+	require.NoError(t, BindNotifications(ctx, wh.FEISHU, "", []string{ids[0] + progressID, ids[1] + progressID}))
+	after, err := model.GetWebhookByID(ctx, a.ID)
+	require.NoError(t, err)
+	require.JSONEq(t, original.Meta, after.Meta)
+	require.Equal(t, original.URL, after.URL)
+	require.True(t, after.IsActive)
 }

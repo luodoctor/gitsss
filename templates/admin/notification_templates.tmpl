@@ -19,7 +19,40 @@
 			{{end}}
 		</div>
 	</div>
-	<h3 id="editor">{{if $item.ID}}{{ctx.Locale.Tr "admin.template_edit"}}{{else}}{{ctx.Locale.Tr "admin.template_new"}}{{end}}</h3>
+	{{if .BindingKind}}
+ <details id="bindings" {{if .BindingOpen}}open{{end}} class="ui segment">
+ <summary class="tw-cursor-pointer"><strong>{{ctx.Locale.Tr "admin.binding_title"}} · {{.BindingKind}} ({{len .Bindings}})</strong></summary>
+ <div class="tw-flex tw-flex-wrap tw-gap-2 tw-my-3">
+ {{range .TemplateKinds}}<a class="ui compact small {{if eq . $.BindingKind}}primary{{else}}basic{{end}} button" href="{{$base}}?channel={{.}}#bindings">{{.}}</a>{{end}}
+ </div>
+ {{if .Bindings}}
+ <p>{{ctx.Locale.Tr "admin.binding_hint"}}</p>
+ <form class="ui form" method="post" action="{{$base}}/bind">
+ <input type="hidden" name="channel" value="{{.BindingKind}}">
+ <div class="flex-divided-list">
+ {{range $row := .Bindings}}
+ <label class="item tw-flex tw-items-center tw-flex-wrap tw-gap-2 tw-cursor-pointer">
+ <input type="checkbox" name="selection" value="{{$row.Selection}}">
+ <code>#{{$row.ID}}</code><strong class="tw-break-all">{{$row.Scope}}</strong>
+ {{if $row.Active}}<span class="ui green basic label">{{ctx.Locale.Tr "repo.settings.active"}}</span>{{else}}<span class="ui basic label">{{ctx.Locale.Tr "admin.binding_disabled"}}</span>{{end}}
+ {{if $row.TemplateID}}
+ {{range $.NotificationTemplates}}{{if eq .ID $row.TemplateID}}<span class="tw-break-all">{{.Name}}</span><code>{{or .Events.BranchFilter "*"}}</code>{{end}}{{end}}
+ {{else}}{{ctx.Locale.Tr "repo.settings.webhook.template_local"}} <code>{{or $row.Branch "*"}}</code>{{end}}
+ {{if $row.Overlap}}<span class="ui orange basic label">{{ctx.Locale.Tr "admin.binding_overlap"}}</span>{{end}}
+ </label>
+ {{end}}
+ </div>
+ <div class="tw-flex tw-flex-wrap tw-gap-2 tw-mt-3">
+ <select class="tw-max-w-full" name="target" required aria-label="{{ctx.Locale.Tr "repo.settings.webhook.template_source"}}">
+ <option value="">{{ctx.Locale.Tr "repo.settings.webhook.template_source"}}</option>
+ <option value="local">{{ctx.Locale.Tr "repo.settings.webhook.template_local"}} ({{index .BindingCounts ""}})</option>
+ {{range .NotificationTemplates}}{{if and (eq .Kind $.BindingKind) (not .Archived)}}<option value="{{.ID}}">{{.Name}} ({{index $.BindingCounts .ID}})</option>{{end}}{{end}}
+ </select><button class="ui primary button">{{ctx.Locale.Tr "admin.binding_action"}}</button></div>
+ </form>
+ {{else}}<p>{{ctx.Locale.Tr "admin.binding_empty"}}</p>{{end}}
+ </details>
+ {{end}}
+ <h3 id="editor">{{if $item.ID}}{{ctx.Locale.Tr "admin.template_edit"}}{{else}}{{ctx.Locale.Tr "admin.template_new"}}{{end}}</h3>
 	<form class="ui form" method="post" action="{{$base}}">
 		<input type="hidden" name="template_id" value="{{$item.ID}}">
 		<input type="hidden" name="revision" value="{{$item.Revision}}">
@@ -46,10 +79,34 @@
 		</div>
 		{{template "repo/settings/webhook/settings" .}}
 		<div class="field">
-			<button class="ui primary button">{{ctx.Locale.Tr "admin.template_save"}}</button>
+			<button type="submit" class="ui primary button">{{ctx.Locale.Tr "admin.template_save"}}</button>
 			<a class="ui basic button" href="{{$base}}">{{ctx.Locale.Tr "admin.template_new"}}</a>
 			<a href="{{AppSubUrl}}/-/admin/hooks">{{ctx.Locale.Tr "admin.hooks"}}</a>
 		</div>
-	</form>
+ <details id="preview" class="ui segment" {{if .Preview}}open{{end}}>
+ <summary class="tw-cursor-pointer"><strong>{{ctx.Locale.Tr "admin.preview_title"}}</strong></summary>
+ <p>{{ctx.Locale.Tr "admin.preview_hint"}}</p>
+ {{with .Sample}}
+ <div class="two fields">
+ <div class="field"><label for="sample-repo">{{ctx.Locale.Tr "admin.preview_repo"}}</label><input id="sample-repo" name="sample_repo" maxlength="200" value="{{.Repository}}"></div>
+ <div class="field"><label for="sample-branch">{{ctx.Locale.Tr "admin.preview_branch_label"}}</label><input id="sample-branch" name="sample_branch" maxlength="200" value="{{.Branch}}"></div>
+ </div>
+ <div class="two fields">
+ <div class="field"><label for="sample-login">{{ctx.Locale.Tr "admin.preview_login"}}</label><input id="sample-login" name="sample_login" maxlength="100" value="{{.Login}}"></div>
+ <div class="field"><label for="sample-name">{{ctx.Locale.Tr "admin.preview_name"}}</label><input id="sample-name" name="sample_name" maxlength="100" value="{{.Name}}"></div>
+ </div>
+ <div class="field"><label for="sample-message">{{ctx.Locale.Tr "admin.preview_message"}}</label><input id="sample-message" name="sample_message" maxlength="500" value="{{.Message}}"></div>
+ {{end}}
+ <button type="submit" formnovalidate name="preview" value="1" formaction="{{$base}}#preview" class="ui basic button">{{ctx.Locale.Tr "admin.preview_title"}}</button>
+ {{with .Preview}}
+ <div class="ui visible message tw-break-anywhere" role="status" data-sample-result="{{.Reason}}">
+ {{if .Reason}}{{ctx.Locale.Tr (print "admin.preview_" .Reason)}}{{else}}
+ <strong>{{ctx.Locale.Tr "admin.preview_match"}} · {{.Title}}</strong>
+ <p>{{.Body}}</p><code>{{.Signature}}</code>
+ {{end}}
+ </div>
+ {{end}}
+ </details>
+ </form>
 </div>
 {{template "admin/layout_footer" .}}

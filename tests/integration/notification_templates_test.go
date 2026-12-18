@@ -5,6 +5,7 @@ package integration
 
 import (
 	"net/http"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -44,6 +45,28 @@ func TestNotificationTemplateWeb(t *testing.T) {
 	require.Equal(t, id, settings.TemplateID)
 	require.Equal(t, "local body", settings.MessageTemplate)
 	require.False(t, hook.IsActive)
+	data["template_id"] = id
+	data["revision"] = "1"
+	data["preview"] = "1"
+	data["sample_branch"] = "dev"
+	resp = admin.MakeRequest(t, NewRequestWithValues(t, "POST", library, data), http.StatusOK)
+	require.Contains(t, resp.Body.String(), `data-sample-result="branch"`)
+	item, err = webhook.GetNotificationTemplate(t.Context(), id)
+	require.NoError(t, err)
+	require.EqualValues(t, 1, item.Revision)
+	resp = admin.MakeRequest(t, NewRequest(t, "GET", library+"?channel=feishu"), http.StatusOK)
+	require.NotContains(t, resp.Body.String(), form["payload_url"])
+	bind := map[string]string{"channel": "feishu", "target": "local", "selection": strconv.FormatInt(hook.ID, 10) + ":" + id}
+	owner.MakeRequest(t, NewRequestWithValues(t, "POST", library+"/bind", bind), http.StatusForbidden)
+	admin.MakeRequest(t, NewRequestWithValues(t, "POST", library+"/bind", bind), http.StatusSeeOther)
+	restored, err := model.GetWebhookByID(t.Context(), hook.ID)
+	require.NoError(t, err)
+	settings, err = webhook.GetNotificationSettings(restored.Meta)
+	require.NoError(t, err)
+	require.Empty(t, settings.TemplateID)
+	require.Equal(t, "user2/repo1", settings.RepositoryFilter)
+	require.Equal(t, "local body", settings.MessageTemplate)
+	require.False(t, restored.IsActive)
 	form["notification_template_id"] = "missing"
 	owner.MakeRequest(t, NewRequestWithValues(t, "POST", create, form), http.StatusUnprocessableEntity)
 }

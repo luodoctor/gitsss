@@ -1,9 +1,12 @@
 # Changelog
 
-## [GitSSS 1.20.0](https://github.com/neko233-com/gitsss/releases/tag/v1.20.0) - 2026-12-18
+## [GitSSS 1.20.1](https://github.com/neko233-com/gitsss/releases/tag/v1.20.1) - 2026-12-18
 
 * Add a site-wide library of channel-specific notification templates with creation, duplication, editing, archiving and import from a saved hook. Link repository, organization, personal, default and system notifications or keep independent settings. Destinations, credentials, activation and repository filters stay local.
 * Add a Feishu main-branch progress preset, actor exclusion rules, optional suppression of automatic main-only sync pushes, and short progress and account-with-remark variables. Mixed pushes retain meaningful work.
+* Simulate a push without saving or sending. Inspect subscription use counts, flag potentially overlapping Feishu receivers, and apply or remove a shared template for multiple subscriptions in one transaction.
+* Add scoped search, keyboard page commands, repository shortcuts for commits, issues and pull requests, and personal issue and review filters.
+* Consolidate development, release and platform compatibility rules in OpenSpec. Retire superseded planning documents.
 
 ## [GitSSS 1.19.4](https://github.com/neko233-com/gitsss/releases/tag/v1.19.4) - 2026-12-11
 

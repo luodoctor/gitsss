@@ -30,6 +30,28 @@ func renderTemplates(ctx *context.Context, t webhook.NotificationTemplate, statu
 	ctx.Data["PageIsAdminSystemHooks"] = true
 	ctx.Data["TemplateEditor"] = true
 	ctx.Data["TemplateKinds"] = kinds
+	kind := ctx.FormString("channel")
+	if !util.SliceContainsString(kinds, kind, false) {
+		kind = t.Kind
+	}
+	if util.SliceContainsString(kinds, kind, false) {
+		rows, err := webhook.NotificationBindings(ctx, kind)
+		if err != nil {
+			ctx.ServerError("NotificationBindings", err)
+			return
+		}
+		counts := map[string]int{}
+		for _, row := range rows {
+			counts[row.TemplateID]++
+		}
+		ctx.Data["BindingCounts"] = counts
+		ctx.Data["Bindings"] = rows
+		ctx.Data["BindingKind"] = kind
+		ctx.Data["BindingOpen"] = ctx.FormString("channel") != ""
+	}
+	if ctx.Data["Sample"] == nil {
+		ctx.Data["Sample"] = webhook.PushSample{Repository: "demo/project", Branch: "main", Login: "dev", Name: "Alex", Message: "fix: improve search"}
+	}
 	ctx.Data["TemplateItem"] = t
 	ctx.Data["NotificationSettings"] = t.Settings
 	ctx.Data["Webhook"] = &model.Webhook{HookEvent: &t.Events}
@@ -79,6 +101,19 @@ func SaveNotificationTemplate(ctx *context.Context) {
 		renderTemplates(ctx, t, http.StatusUnprocessableEntity)
 		return
 	}
+	if ctx.FormString("preview") == "1" {
+		sample := webhook.PushSample{Repository: ctx.FormString("sample_repo"), Branch: ctx.FormString("sample_branch"), Login: ctx.FormString("sample_login"), Name: ctx.FormString("sample_name"), Message: ctx.FormString("sample_message")}
+		ctx.Data["Sample"] = sample
+		result, err := webhook.PreviewPush(t, sample)
+		if err != nil {
+			showNotificationSettingsError(ctx, err)
+			renderTemplates(ctx, t, http.StatusUnprocessableEntity)
+			return
+		}
+		ctx.Data["Preview"] = result
+		renderTemplates(ctx, t, http.StatusOK)
+		return
+	}
 	if err := webhook.SaveNotificationTemplate(ctx, &t); err != nil {
 		showNotificationSettingsError(ctx, err)
 		renderTemplates(ctx, t, http.StatusUnprocessableEntity)
@@ -86,4 +121,22 @@ func SaveNotificationTemplate(ctx *context.Context) {
 	}
 	ctx.Flash.Success(ctx.Tr("admin.notification_template_saved"))
 	ctx.Redirect(setting.AppSubURL + "/-/admin/hooks/templates?id=" + t.ID)
+}
+
+func BindNotificationTemplates(ctx *context.Context) {
+	kind := ctx.FormString("channel")
+	if !util.SliceContainsString(setting.Webhook.Types, kind, false) || ctx.FormString("target") == "" {
+		ctx.JSON(http.StatusBadRequest, ctx.Tr("admin.binding_failed"))
+		return
+	}
+	target := ctx.FormString("target")
+	if target == "local" {
+		target = ""
+	}
+	if err := webhook.BindNotifications(ctx, kind, target, ctx.FormStrings("selection")); err != nil {
+		ctx.Flash.Error(ctx.Tr("admin.binding_failed"))
+	} else {
+		ctx.Flash.Success(ctx.Tr("admin.binding_saved"))
+	}
+	ctx.Redirect(setting.AppSubURL + "/-/admin/hooks/templates?channel=" + kind + "#bindings")
 }

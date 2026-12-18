@@ -34,7 +34,20 @@
 			{{end}}
 		</div>
 
-		{{template "repo/issue/filters" .}}
+		{{if .IsSigned}}
+ <nav class="workspace-scopes" aria-label="{{ctx.Locale.Tr "repo.issues.filter_type"}}">
+ {{$quick := QueryBuild "?" "q" .Keyword "sort" .SortType "state" .State "labels" .SelectLabels "milestone" .MilestoneID "project" (SliceUtils.JoinInt64 .ProjectIDs) "assignee" .AssigneeID "poster" .PosterUsername "archived_labels" (Iif .ShowArchivedLabels "true")}}
+ <a href="{{.Link}}" {{if eq .ViewType "all"}}aria-current="page"{{end}}>{{ctx.Locale.Tr "all"}}</a>
+ <a href="{{QueryBuild $quick "type" "assigned"}}" {{if eq .ViewType "assigned"}}aria-current="page"{{end}}>{{ctx.Locale.Tr "repo.issues.filter_type.assigned_to_you"}}</a>
+ <a href="{{QueryBuild $quick "type" "created_by"}}" {{if eq .ViewType "created_by"}}aria-current="page"{{end}}>{{ctx.Locale.Tr "repo.issues.filter_type.created_by_you"}}</a>
+ <a href="{{QueryBuild $quick "type" "mentioned"}}" {{if eq .ViewType "mentioned"}}aria-current="page"{{end}}>{{ctx.Locale.Tr "repo.issues.filter_type.mentioning_you"}}</a>
+ {{if .PageIsPullList}}
+ <a href="{{QueryBuild $quick "type" "review_requested"}}" {{if eq .ViewType "review_requested"}}aria-current="page"{{end}}>{{ctx.Locale.Tr "repo.issues.filter_type.review_requested"}}</a>
+ <a href="{{QueryBuild $quick "type" "reviewed_by"}}" {{if eq .ViewType "reviewed_by"}}aria-current="page"{{end}}>{{ctx.Locale.Tr "repo.issues.filter_type.reviewed_by_you"}}</a>
+ {{end}}
+ </nav>
+ {{end}}
+ {{template "repo/issue/filters" .}}
 
 		<div id="issue-actions" class="issue-list-toolbar tw-hidden">
 			<div class="issue-list-toolbar-left">

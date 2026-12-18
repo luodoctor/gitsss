@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/neko233-com/gitsss/models/db"
@@ -112,16 +113,7 @@ func SaveNotificationTemplate(ctx context.Context, t *NotificationTemplate) erro
 	if t.Name == "" || len([]rune(t.Name)) > 80 || !NotificationWebhookSupported(t.Kind) {
 		return errors.New("invalid template name or channel")
 	}
-	if len(t.Events.BranchFilter) > 512 {
-		return errors.New("branch filter exceeds 512 bytes")
-	}
-	if _, err := glob.Compile(t.Events.BranchFilter); err != nil {
-		return err
-	}
-	if !t.Events.PushOnly && !t.Events.SendEverything && len((&webhook_model.Webhook{HookEvent: &t.Events}).EventsArray()) == 0 {
-		return errors.New("select at least one event")
-	}
-	if err := t.Settings.ValidateForChannel(t.Kind); err != nil {
+	if err := t.validateRules(); err != nil {
 		return err
 	}
 	data, err := json.Marshal(t)
@@ -134,6 +126,23 @@ func SaveNotificationTemplate(ctx context.Context, t *NotificationTemplate) erro
 		_, err = db.GetEngine(ctx).Insert(&system.AppState{ID: templatePrefix + t.ID, Revision: 1, Content: string(data)})
 		return err
 	}
+	return t.update(ctx, data)
+}
+
+func (t NotificationTemplate) validateRules() error {
+	if len(t.Events.BranchFilter) > 512 {
+		return errors.New("branch filter exceeds 512 bytes")
+	}
+	if _, err := glob.Compile(t.Events.BranchFilter); err != nil {
+		return err
+	}
+	if !t.Events.PushOnly && !t.Events.SendEverything && len((&webhook_model.Webhook{HookEvent: &t.Events}).EventsArray()) == 0 {
+		return errors.New("select at least one event")
+	}
+	return t.Settings.ValidateForChannel(t.Kind)
+}
+
+func (t *NotificationTemplate) update(ctx context.Context, data []byte) error {
 	prior, err := GetNotificationTemplate(ctx, t.ID)
 	if err != nil {
 		return err
@@ -216,7 +225,7 @@ func syncOnly(push *api.PushPayload) bool {
 func progressSubject(head string, commits []any) string {
 	if autoMainSync(head) || head == "" {
 		head = ""
-		for _, commit := range commits {
+		for _, commit := range slices.Backward(commits) {
 			msg := notificationString(notificationMap(commit)["message"])
 			if msg != "" && !autoMainSync(msg) {
 				head = msg

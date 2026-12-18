@@ -4,6 +4,14 @@
  <div class="workspace-search-heading"><h2 id="workspace-search-title">{{ctx.Locale.Tr "workspace.search_title"}}</h2><button class="ui basic compact button" type="button" data-search-close aria-label="{{ctx.Locale.Tr "workspace.search_close"}}">Esc</button></div>
  <label for="workspace-search-input">{{ctx.Locale.Tr "workspace.search_hint"}}</label>
  <input id="workspace-search-input" type="search" autocomplete="off" maxlength="160" placeholder="{{ctx.Locale.Tr "workspace.search"}}">
+ <div class="workspace-scopes" role="group" aria-label="{{ctx.Locale.Tr "workspace.search_title"}}">
+ <button type="button" data-scope="" aria-pressed="true">{{ctx.Locale.Tr "workspace.scope_all"}}</button>
+ <button type="button" data-scope=">">{{ctx.Locale.Tr "workspace.scope_pages"}}</button>
+ <button type="button" data-scope="repo:">{{ctx.Locale.Tr "workspace.search_repos"}}</button>
+ <button type="button" data-scope="issue:">{{ctx.Locale.Tr "workspace.search_issues"}}</button>
+ <button type="button" data-scope="org:">{{ctx.Locale.Tr "workspace.search_orgs"}}</button>
+ </div>
+ <small>{{ctx.Locale.Tr "workspace.scope_help"}}</small>
  <p class="workspace-search-status" role="status" aria-live="polite"></p>
  <ul id="workspace-search-results" role="listbox" aria-label="{{ctx.Locale.Tr "workspace.search_title"}}"></ul>
  <footer><kbd>↑</kbd><kbd>↓</kbd> · <kbd>Enter</kbd><a data-search-all href="{{AppSubUrl}}/explore/repos">{{ctx.Locale.Tr "explore.repos"}}</a><a data-search-code href="{{AppSubUrl}}/explore/code">{{ctx.Locale.Tr "workspace.search_code"}}</a></footer>

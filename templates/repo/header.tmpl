@@ -257,7 +257,23 @@
 				<button class="repo-sidebar-mobile-close" type="button" data-repo-sidebar-mobile-close aria-label="{{ctx.Locale.Tr "repo.sidebar.close"}}" title="{{ctx.Locale.Tr "repo.sidebar.close"}}">{{svg "octicon-x" 16}}</button>
 				<button class="repo-sidebar-toggle" type="button" data-repo-sidebar-toggle data-expand-title="{{ctx.Locale.Tr "repo.sidebar.expand"}}" aria-expanded="true" title="{{ctx.Locale.Tr "repo.sidebar.collapse"}}">{{svg "octicon-chevron-left" 16}}</button>
 			</div>
-			<nav class="repo-sidebar-nav">
+			{{if $.IsSigned}}
+ <div hidden data-repo-jumps="{{.RepoLink}}">
+ {{if and (.Permission.CanRead ctx.Consts.RepoUnitTypeCode) (not .Repository.IsEmpty)}}
+ <a data-jump="commit" href="{{.RepoLink}}/commits/branch/{{PathEscapeSegments .Repository.DefaultBranch}}">{{ctx.Locale.Tr "repo.commits"}}</a>
+ <a data-jump="branches" href="{{.RepoLink}}/branches">{{ctx.Locale.Tr "repo.branches"}}</a>
+ <a data-jump="tags" href="{{.RepoLink}}/tags">{{ctx.Locale.Tr "repo.tags"}}</a>
+ <a data-jump="compare" href="{{.RepoLink}}/compare">{{ctx.Locale.Tr "action.compare_commits_general"}}</a>
+ {{end}}
+ {{if .Permission.CanRead ctx.Consts.RepoUnitTypeIssues}}
+ <a data-jump="issues" href="{{.RepoLink}}/issues?type=assigned">{{ctx.Locale.Tr "repo.issues"}} · {{ctx.Locale.Tr "repo.issues.filter_type.assigned_to_you"}}</a>
+ {{end}}
+ {{if and .Repository.CanEnablePulls (.Permission.CanRead ctx.Consts.RepoUnitTypePullRequests)}}
+ <a data-jump="pulls" href="{{.RepoLink}}/pulls?type=review_requested">{{ctx.Locale.Tr "repo.pulls"}} · {{ctx.Locale.Tr "repo.issues.filter_type.review_requested"}}</a>
+ {{end}}
+ </div>
+ {{end}}
+ <nav class="repo-sidebar-nav">
 				{{if .Permission.CanRead ctx.Consts.RepoUnitTypeCode}}
 					<a class="repo-sidebar-link {{if .PageIsViewCode}}active{{end}}" href="{{.RepoLink}}">{{svg "octicon-code" 16}}<span class="repo-sidebar-label">{{ctx.Locale.Tr "repo.code"}}</span></a>
 				{{end}}

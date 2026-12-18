@@ -13,6 +13,10 @@ import (
 
 func TestOfflineManual(t *testing.T) {
 	handler := Handler("/gitsss/help", "/gitsss/help")
+	legacy := httptest.NewRecorder()
+	handler.ServeHTTP(legacy, httptest.NewRequest(http.MethodGet, "/gitsss/help/architecture/upstream-platform-baseline-v1.md", nil))
+	require.Equal(t, http.StatusTemporaryRedirect, legacy.Code)
+	require.Equal(t, "/gitsss/help/site/agents.html#openspec", legacy.Header().Get("Location"))
 	for _, path := range []string{"/gitsss/help", "/gitsss/help/"} {
 		w := httptest.NewRecorder()
 		handler.ServeHTTP(w, httptest.NewRequest(http.MethodGet, path, nil))

@@ -875,6 +875,7 @@ func registerWebRoutes(m *web.Router, webAuth *AuthMiddleware) {
 		m.Group("/hooks", func() {
 			m.Get("", admin.DefaultOrSystemWebhooks)
 			m.Get("/templates", repo_setting.NotificationTemplates)
+			m.Post("/templates/bind", repo_setting.BindNotificationTemplates)
 			m.Post("/templates", web.Bind(forms.NotificationTemplateForm{}), repo_setting.SaveNotificationTemplate)
 			m.Post("/delete", admin.DeleteDefaultOrSystemWebhook)
 			m.Group("/{id}", func() {

@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-//go:embed site operations architecture features verification 第三方渠道接入
+//go:embed site operations features verification 第三方渠道接入
 var manualFiles embed.FS
 
 // Handler serves the bundled manual with English as its default entry point.
@@ -21,6 +21,10 @@ func Handler(prefix, routePrefix string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == routePrefix || r.URL.Path == routePrefix+"/" {
 			http.Redirect(w, r, prefix+"/site/en/", http.StatusTemporaryRedirect)
+			return
+		}
+		if r.URL.Path == routePrefix+"/architecture/upstream-platform-baseline-v1.md" {
+			http.Redirect(w, r, prefix+"/site/agents.html#openspec", http.StatusTemporaryRedirect)
 			return
 		}
 		// The web router normalizes trailing slashes; FileServer needs the original directory URL.

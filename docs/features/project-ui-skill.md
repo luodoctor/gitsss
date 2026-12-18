@@ -9,7 +9,7 @@ bundled skill with a Codex adapter, without installing the plugin runtime.
 ## Discovery and scope
 
 The project entrypoint is `.agents/skills/oil-ui/SKILL.md`. Codex can discover it
-on the next turn; `$oil-ui` invokes it explicitly. The root `AGENTS.md` also
+on the next turn; `$oil-ui` invokes it explicitly. The [engineering workflow](../../openspec/specs/engineering-workflow/spec.md)
 routes redesign, visual refinement and UX review to this entrypoint. No global
 skill installation or user-profile configuration is required.
 

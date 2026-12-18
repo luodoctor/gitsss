@@ -6,9 +6,26 @@ type Result = {title: string; description: string; url: string};
 export function workspaceResultURL(value: string): string {
   try {
     const url = new URL(value, window.location.href);
-    if (!['http:', 'https:'].includes(url.protocol) || url.hostname !== window.location.hostname || url.username || url.password) return '';
+    if (!['http:', 'https:'].includes(url.protocol) || url.hostname !== window.location.hostname || url.username || url.password || url.pathname.startsWith('//')) return '';
     return `${url.pathname}${url.search}${url.hash}`;
   } catch {return ''}
+}
+
+export function workspaceQuery(value: string) {
+  const text = value.normalize('NFKC').trim();
+  const prefix = /^(>|repo:|issue:|org:)/i.exec(text)?.[1].toLowerCase() ?? '';
+  const kinds: Record<string, string> = {'>': 'pages', 'repo:': 'repos', 'issue:': 'issues', 'org:': 'orgs'};
+  return {prefix, kind: kinds[prefix] ?? '', query: text.slice(prefix.length).trim()};
+}
+
+export function workspaceJump(query: string, root: HTMLElement): Result | undefined {
+  const route = /^#[1-9]\d{0,17}$/.test(query) ? 'issues' : /^![1-9]\d{0,17}$/.test(query) ? 'pulls' : /^[a-f\d]{7,64}$/i.test(query) ? 'commit' : '';
+  if (!route) return;
+  const item = root.querySelector<HTMLAnchorElement>(`[data-jump="${CSS.escape(route)}"]`);
+  if (!item) return;
+  const id = route === 'commit' ? query.toLowerCase() : query.slice(1);
+  const repo = root.getAttribute('data-repo-jumps')!;
+  return {title: query, description: `${repo} / ${route}`, url: `${repo}/${route}/${id}`};
 }
 
 export function initWorkspaceSearch(): void {
@@ -39,26 +56,51 @@ export function initWorkspaceSearch(): void {
     if (list.children.length) combo.start();
     status.textContent = list.children.length ? `${list.children.length} ${(dialog!).getAttribute('data-results')}` : (dialog!).getAttribute('data-empty')!;
   }
-  async function search(): Promise<void> {
+  function search(debounce = false): void {
+    clearTimeout(timer);
     controller?.abort(); const current = ++generation; const signal = (controller = new AbortController()).signal;
-    const query = input.value.normalize('NFKC').trim(); const encoded = encodeURIComponent(query);
-    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.workspace-nav a, .workspace-sidebar [data-workspace-org]'), (link) => ({title: link.textContent.trim(), description: (dialog!).getAttribute('data-pages')!, url: link.href}));
-    const staticResults = links.filter((row) => !query || normalize(row.title).includes(normalize(query))).slice(0, 8);
+    const {query, prefix, kind} = workspaceQuery(input.value);
+    const encoded = encodeURIComponent(query);
+    for (const button of dialog!.querySelectorAll('[data-scope]')) {
+      button.setAttribute('aria-pressed', String(button.getAttribute('data-scope') === prefix));
+    }
+    const repo = document.querySelector<HTMLElement>('[data-repo-jumps]');
+    const links = document.querySelectorAll<HTMLAnchorElement>('[data-repo-jumps] a, .repo-sidebar-nav a:not([target]), .workspace-nav a, .workspace-sidebar [data-workspace-org]');
+    const staticResults: Result[] = [];
+    if (!kind || kind === 'pages') {
+      const jump = repo && workspaceJump(query, repo);
+      if (jump) staticResults.push(jump);
+      const paths = new Set<string>();
+      for (const link of links) {
+        const title = link.textContent.trim();
+        const url = workspaceResultURL(link.href);
+        const terms = `${title} ${link.getAttribute('data-jump') ?? ''} ${url.split('/').at(-1)}`;
+        if (!title || !url || paths.has(url) || !normalize(terms).includes(normalize(query))) continue;
+        paths.add(url);
+        staticResults.push({title, description: repo && link.closest('[data-repo-jumps], .repo-sidebar-nav') ? repo.getAttribute('data-repo-jumps')! : dialog!.getAttribute('data-pages')!, url});
+        if (staticResults.length >= (kind === 'pages' ? 50 : 8)) break;
+      }
+    }
     render(staticResults);
     dialog!.querySelector<HTMLAnchorElement>('[data-search-all]')!.href = `${appSubUrl}/explore/repos?q=${encoded}`;
     dialog!.querySelector<HTMLAnchorElement>('[data-search-code]')!.href = `${appSubUrl}/explore/code?q=${encoded}`;
-    if (!query) return;
+    if (!query || kind === 'pages' || (staticResults[0]?.title === query && /^([#!]\d+|[a-f\d]{7,64})$/i.test(query))) return;
     status.textContent = (dialog!).getAttribute('data-loading')!;
+    const run = () => fetchResults(current, signal, encoded, kind, staticResults);
+    if (debounce) timer = setTimeout(run, 200);
+    else run();
+  }
+  async function fetchResults(current: number, signal: AbortSignal, encoded: string, kind: string, staticResults: Result[]): Promise<void> {
     let failed = false;
     const results = Array.from(staticResults);
     try {
-      const response = await GET(`${appSubUrl}/workspace/search?q=${encoded}`, {signal, cache: 'no-store'});
+      const response = await GET(`${appSubUrl}/workspace/search?q=${encoded}${kind ? `&kind=${kind}` : ''}`, {signal, cache: 'no-store'});
       if (!response.ok) throw new Error('Search unavailable');
       const rows = await response.json();
       if (current !== generation || !dialog!.open || signal.aborted) return;
       if (!Array.isArray(rows)) throw new Error('Invalid search response');
       for (const row of rows) {
-        if (typeof row.title !== 'string' || typeof row.url !== 'string' || !['repos', 'issues', 'orgs'].includes(row.kind)) continue;
+        if ((kind && row.kind !== kind) || typeof row.title !== 'string' || typeof row.url !== 'string' || !['repos', 'issues', 'orgs'].includes(row.kind)) continue;
         results.push({title: row.title, description: dialog!.getAttribute(`data-${row.kind}`)!, url: row.url});
       }
     } catch {
@@ -74,13 +116,22 @@ export function initWorkspaceSearch(): void {
     if (!dialog!.open) dialog!.showModal();
     input.focus(); input.select(); search();
   }
+  for (const button of dialog.querySelectorAll('[data-scope]')) {
+    button.addEventListener('click', () => {
+      const prefix = button.getAttribute('data-scope')!;
+      input.value = `${prefix}${prefix ? ' ' : ''}${workspaceQuery(input.value).query}`;
+      clearTimeout(timer);
+      input.focus();
+      search();
+    });
+  }
   trigger.addEventListener('click', open);
   document.addEventListener('keydown', (event) => {
     if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && !event.isComposing && event.key.toLowerCase() === 'k') {
       event.preventDefault(); open();
     }
   }, {capture: true});
-  input.addEventListener('input', () => {controller?.abort(); generation++; clearTimeout(timer); timer = setTimeout(() => search(), 200)});
+  input.addEventListener('input', () => search(true));
   list.addEventListener('combobox-commit', (event) => {
     const url = ((event.target as HTMLElement).closest<HTMLElement>('[data-url]')!).getAttribute('data-url')!;
     window.location.assign(url);
