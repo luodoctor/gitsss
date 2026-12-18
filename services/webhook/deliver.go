@@ -163,6 +163,13 @@ func Deliver(ctx context.Context, t *webhook_model.HookTask) error {
 		log.Error("PANIC whilst trying to deliver webhook task[%d] to webhook %s Panic: %v\nStacktrace: %s", t.ID, notificationSafeURL(w.Type, w.URL), err, log.Stack(2))
 	}()
 
+	if t.PayloadVersion != 1 && NotificationWebhookSupported(w.Type) {
+		w, err = resolveNotificationHook(ctx, w)
+		if err != nil {
+			return err
+		}
+	}
+
 	t.IsDelivered = true
 
 	richNotification := false

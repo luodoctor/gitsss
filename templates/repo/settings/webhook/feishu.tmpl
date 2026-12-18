@@ -9,7 +9,7 @@
 			<input id="payload_url" name="payload_url" type="url" value="{{.Webhook.URL}}" autofocus required>
 		</div>
 		{{with .NotificationSettings}}
-		<div class="field">
+		<div class="field" data-notification-local>
 			<label for="feishu-header-color">{{ctx.Locale.Tr "repo.settings.webhook.feishu_header_color"}}</label>
 			<select id="feishu-header-color" name="notification_feishu_header_color">
 				<option value="auto" {{if or (eq .FeishuHeaderColor "") (eq .FeishuHeaderColor "auto")}}selected{{end}}>{{ctx.Locale.Tr "repo.settings.webhook.feishu_color_auto"}}</option>

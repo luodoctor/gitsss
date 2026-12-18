@@ -15,7 +15,7 @@ import (
 	webhook_module "github.com/neko233-com/gitsss/modules/webhook"
 )
 
-var notificationAliasNames = []string{"event", "text", "repository", "repositoryUrl", "branch", "actor", "actorName", "actorDisplay", "commitMessage", "commitMessages", "commitAuthor", "trackId", "commitUrl", "compareUrl", "timestamp", "action", "title", "body", "footer", "color", "page", "pages"}
+var notificationAliasNames = []string{"event", "text", "repository", "repositoryUrl", "branch", "actor", "actorName", "actorLabel", "actorDisplay", "progressSubject", "commitMessage", "commitMessages", "commitAuthor", "trackId", "commitUrl", "compareUrl", "timestamp", "action", "title", "body", "footer", "color", "page", "pages"}
 
 func notificationAliases(event webhook_module.HookEventType, text string, data map[string]any) map[string]string {
 	values := make(map[string]string, len(notificationAliasNames))
@@ -40,6 +40,10 @@ func notificationAliases(event webhook_module.HookEventType, text string, data m
 			break
 		}
 	}
+	values["actorLabel"] = values["actor"]
+	if name := values["actorName"]; name != "" && !strings.EqualFold(name, values["actor"]) {
+		values["actorLabel"] += " (" + name + ")"
+	}
 	head := notificationMap(data["head_commit"])
 	commits, _ := data["commits"].([]any)
 	messages := make([]string, 0, len(commits))
@@ -62,6 +66,9 @@ func notificationAliases(event webhook_module.HookEventType, text string, data m
 	values["commitMessages"] = strings.Join(messages, "\n\n")
 	if values["commitMessages"] == "" {
 		values["commitMessages"] = values["commitMessage"]
+	}
+	if event == webhook_module.HookEventPush {
+		values["progressSubject"] = progressSubject(values["commitMessage"], commits)
 	}
 	values["trackId"], values["commitUrl"] = notificationTrack(data, &webhook_model.HookTask{})
 	values["compareUrl"] = notificationPublicRepositoryLink(data, notificationPushURL(data, values["repositoryUrl"]))

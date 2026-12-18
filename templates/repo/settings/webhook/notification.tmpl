@@ -1,5 +1,11 @@
 {{with .NotificationSettings}}
-<div class="ui segment">
+{{if not $.TemplateEditor}}
+	<div class="two fields">
+		<div class="field"><label for="notification-repos">{{ctx.Locale.Tr "repo.settings.webhook.notification_repositories"}}</label><input id="notification-repos" name="notification_repositories" maxlength="512" value="{{.RepositoryFilter}}" placeholder="{engineering/*,tools/*}"></div>
+		<div class="field"><label for="notification-exclude">{{ctx.Locale.Tr "repo.settings.webhook.notification_exclude"}}</label><input id="notification-exclude" name="notification_exclude" maxlength="512" value="{{.ExcludeRepository}}" placeholder="*/scratch-*"></div>
+	</div>
+{{end}}
+<div class="ui segment" data-notification-local>
 	<h4>{{ctx.Locale.Tr "repo.settings.webhook.notification_presentation"}}</h4>
 	<p class="help">{{ctx.Locale.Tr "repo.settings.webhook.notification_multichannel_help"}}</p>
 	<div class="two fields">
@@ -10,17 +16,15 @@
 		<div class="field"><label for="notification-style">{{ctx.Locale.Tr "repo.settings.webhook.notification_style"}}</label><select id="notification-style" name="notification_style"><option value="rich" {{if ne .Style "legacy"}}selected{{end}}>{{ctx.Locale.Tr "repo.settings.webhook.notification_rich"}}</option><option value="legacy" {{if eq .Style "legacy"}}selected{{end}}>{{ctx.Locale.Tr "repo.settings.webhook.notification_legacy"}}</option></select></div>
 		<div class="field"><label for="notification-language">{{ctx.Locale.Tr "repo.settings.webhook.notification_language"}}</label><select id="notification-language" name="notification_language"><option value="en-US" {{if ne .Language "zh-CN"}}selected{{end}}>English</option><option value="zh-CN" {{if eq .Language "zh-CN"}}selected{{end}}>简体中文</option></select></div>
 	</div>
-	<div class="two fields">
-		<div class="field"><label for="notification-repos">{{ctx.Locale.Tr "repo.settings.webhook.notification_repositories"}}</label><input id="notification-repos" name="notification_repositories" maxlength="512" value="{{.RepositoryFilter}}" placeholder="{engineering/*,tools/*}"></div>
-		<div class="field"><label for="notification-exclude">{{ctx.Locale.Tr "repo.settings.webhook.notification_exclude"}}</label><input id="notification-exclude" name="notification_exclude" maxlength="512" value="{{.ExcludeRepository}}" placeholder="*/scratch-*"></div>
-	</div>
 	<div class="field"><label for="notification-actors">{{ctx.Locale.Tr "repo.settings.webhook.notification_actors"}}</label><input id="notification-actors" name="notification_actors" maxlength="512" value="{{.ActorFilter}}" placeholder="{alice,bob}"></div>
+	<div class="field"><label for="notification-exclude-actors">{{ctx.Locale.Tr "repo.settings.webhook.exclude_actors"}}</label><input id="notification-exclude-actors" name="notification_exclude_actors" maxlength="512" value="{{.ExcludeActors}}" placeholder="robot_*"></div>
 	<p class="help">{{ctx.Locale.Tr "repo.settings.webhook.notification_routing_help"}}</p>
 	<p class="help">{{ctx.Locale.Tr "repo.settings.webhook.notification_complete_messages"}}</p>
 	<div class="inline fields">
 		<div class="field"><div class="ui checkbox"><input type="checkbox" name="notification_files" {{if .IncludeFiles}}checked{{end}}><label>{{ctx.Locale.Tr "repo.settings.webhook.notification_files"}}</label></div></div>
 		<div class="field"><div class="ui checkbox"><input type="checkbox" name="notification_skip_bots" {{if .SkipBots}}checked{{end}}><label>{{ctx.Locale.Tr "repo.settings.webhook.notification_skip_bots"}}</label></div></div>
 	</div>
+	<div class="field"><div class="ui checkbox"><input type="checkbox" name="notification_skip_sync" {{if .SkipSync}}checked{{end}}><label>{{ctx.Locale.Tr "repo.settings.webhook.skip_sync"}}</label></div></div>
 	<details><summary>{{ctx.Locale.Tr "repo.settings.webhook.notification_customization"}}</summary>
 		<p class="help">{{ctx.Locale.Tr "repo.settings.webhook.notification_variables_help"}}</p>
 		<div class="field"><label for="notification-title">{{ctx.Locale.Tr "repo.settings.webhook.notification_title_template"}}</label><input id="notification-title" name="notification_title" maxlength="16384" value="{{.TitleTemplate}}"></div>

@@ -238,6 +238,10 @@ func addHook(ctx *context.APIContext, form *api.CreateHookOption, ownerID, repoI
 	}
 	if webhook_service.NotificationWebhookSupported(w.Type) {
 		w.Meta, err = webhook_service.NotificationConfigMeta(w.Type, "", form.Config)
+		if err == nil {
+			s, _ := webhook_service.GetNotificationSettings(w.Meta)
+			err = webhook_service.ValidateNotificationBinding(ctx, w.Type, s, "")
+		}
 		if err != nil {
 			ctx.APIError(http.StatusUnprocessableEntity, err.Error())
 			return nil, false
@@ -342,6 +346,11 @@ func editHook(ctx *context.APIContext, form *api.EditHookOption, w *webhook.Webh
 
 		if webhook_service.NotificationWebhookSupported(w.Type) {
 			meta, err := webhook_service.NotificationConfigMeta(w.Type, w.Meta, form.Config)
+			if err == nil {
+				s, _ := webhook_service.GetNotificationSettings(meta)
+				prev, _ := webhook_service.GetNotificationSettings(w.Meta)
+				err = webhook_service.ValidateNotificationBinding(ctx, w.Type, s, prev.TemplateID)
+			}
 			if err != nil {
 				ctx.APIError(http.StatusUnprocessableEntity, err.Error())
 				return false

@@ -6,6 +6,17 @@ export function initCompWebHookEditor() {
     return;
   }
 
+  const template = document.querySelector<HTMLSelectElement>('#notification-template');
+  if (template) {
+    const refresh = () => {
+      for (const local of template.form!.querySelectorAll<HTMLElement>('[data-notification-local]')) {
+        toggleElem(local, !template.value);
+      }
+    };
+    template.addEventListener('change', refresh);
+    refresh();
+  }
+
   for (const input of document.querySelectorAll<HTMLInputElement>('.events.checkbox input')) {
     input.addEventListener('change', function () {
       if (this.checked) {

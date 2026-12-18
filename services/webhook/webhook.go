@@ -164,6 +164,14 @@ func PrepareWebhook(ctx context.Context, w *webhook_model.Webhook, event webhook
 		return nil
 	}
 
+	if NotificationWebhookSupported(w.Type) {
+		resolved, err := resolveNotificationHook(ctx, w)
+		if err != nil {
+			return err
+		}
+		w = resolved
+	}
+
 	if !w.HasEvent(event) {
 		return nil
 	}
@@ -192,6 +200,9 @@ func PrepareWebhook(ctx context.Context, w *webhook_model.Webhook, event webhook
 		settings, err := GetNotificationSettings(w.Meta)
 		if err != nil {
 			return err
+		}
+		if push, ok := p.(*api.PushPayload); ok && settings.SkipSync && syncOnly(push) {
+			return nil
 		}
 		if !notificationEventMatches(settings, event, payload) {
 			return nil

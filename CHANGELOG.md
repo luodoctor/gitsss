@@ -1,5 +1,10 @@
 # Changelog
 
+## [GitSSS 1.20.0](https://github.com/neko233-com/gitsss/releases/tag/v1.20.0) - 2026-12-18
+
+* Add a site-wide library of channel-specific notification templates with creation, duplication, editing, archiving and import from a saved hook. Link repository, organization, personal, default and system notifications or keep independent settings. Destinations, credentials, activation and repository filters stay local.
+* Add a Feishu main-branch progress preset, actor exclusion rules, optional suppression of automatic main-only sync pushes, and short progress and account-with-remark variables. Mixed pushes retain meaningful work.
+
 ## [GitSSS 1.19.4](https://github.com/neko233-com/gitsss/releases/tag/v1.19.4) - 2026-12-11
 
 * Report every independently confirmed completed business outcome in concise manager-facing language, without a fixed item-count or character limit; preview generation does not send Feishu cards or write delivery receipts.

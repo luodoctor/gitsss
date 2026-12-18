@@ -209,6 +209,9 @@ func (f *ProtectBranchForm) Validate(req *http.Request, errs binding.Errors) bin
 
 // WebhookForm form for changing web hook
 type WebhookForm struct {
+	NotificationTemplateID             string `form:"notification_template_id"`
+	NotificationExcludeActors          string
+	NotificationSkipSync               bool
 	Name                               string `binding:"MaxSize(255)"`
 	Events                             string
 	Create                             bool
@@ -261,6 +264,7 @@ type WebhookForm struct {
 
 func (f WebhookForm) NotificationSettings() webhook.NotificationSettings {
 	return webhook.NotificationSettings{
+		TemplateID: f.NotificationTemplateID, ExcludeActors: f.NotificationExcludeActors, SkipSync: f.NotificationSkipSync,
 		Style: f.NotificationStyle, Language: f.NotificationLanguage,
 		TitleTemplate: f.NotificationTitle, MessageTemplate: f.NotificationBody,
 		PayloadTemplate: f.NotificationPayload,
@@ -286,6 +290,19 @@ func (f WebhookForm) SendEverything() bool {
 // ChooseEvents if the hook will be triggered choose events
 func (f WebhookForm) ChooseEvents() bool {
 	return f.Events == "choose_events"
+}
+
+// NotificationTemplateForm only persists routing and presentation fields.
+type NotificationTemplateForm struct {
+	WebhookForm
+	Kind     string
+	Revision int64
+	Archived bool
+}
+
+func (f *NotificationTemplateForm) Validate(req *http.Request, errs binding.Errors) binding.Errors {
+	ctx := context.GetValidateContext(req)
+	return middleware.Validate(errs, ctx.Data, f, ctx.Locale)
 }
 
 // NewWebhookForm form for creating web hook

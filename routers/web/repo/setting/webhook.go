@@ -144,6 +144,9 @@ func WebhooksNew(ctx *context.Context) {
 	ctx.Data["HookType"] = hookType
 	if webhook_service.NotificationWebhookSupported(hookType) {
 		ctx.Data["NotificationSettings"], _ = webhook_service.GetNotificationSettings("")
+		if !loadNotificationTemplates(ctx, hookType, "") {
+			return
+		}
 	}
 	if ctx.Written() {
 		return
@@ -209,6 +212,16 @@ type webhookParams struct {
 	Meta        any
 }
 
+func loadNotificationTemplates(ctx *context.Context, kind, id string) bool {
+	items, err := webhook_service.NotificationTemplates(ctx, kind, id)
+	if err != nil {
+		ctx.ServerError("NotificationTemplates", err)
+		return false
+	}
+	ctx.Data["NotificationTemplates"] = items
+	return true
+}
+
 func createWebhook(ctx *context.Context, params webhookParams) {
 	ctx.Data["Title"] = ctx.Tr("repo.settings.add_webhook")
 	ctx.Data["PageIsSettingsHooks"] = true
@@ -222,6 +235,13 @@ func createWebhook(ctx *context.Context, params webhookParams) {
 		return
 	}
 	ctx.Data["BaseLink"] = orCtx.LinkNew
+	ctx.Data["BaseLinkNew"] = orCtx.LinkNew
+	if webhook_service.NotificationWebhookSupported(params.Type) {
+		ctx.Data["NotificationSettings"] = params.WebhookForm.NotificationSettings()
+		if !loadNotificationTemplates(ctx, params.Type, "") {
+			return
+		}
+	}
 
 	if ctx.HasError() {
 		ctx.HTML(http.StatusOK, orCtx.NewTemplate)
@@ -355,6 +375,14 @@ func notificationFormMeta(ctx *context.Context, params webhookParams) (string, e
 		}
 		settings := params.WebhookForm.NotificationSettings()
 		ctx.Data["NotificationSettings"] = settings
+		var previous string
+		if current, ok := ctx.Data["Webhook"].(*webhook.Webhook); ok {
+			stored, _ := webhook_service.GetNotificationSettings(current.Meta)
+			previous = stored.TemplateID
+		}
+		if err := webhook_service.ValidateNotificationBinding(ctx, params.Type, settings, previous); err != nil {
+			return "", err
+		}
 		if err := settings.ValidateForChannel(params.Type); err != nil {
 			return "", err
 		}
@@ -704,6 +732,9 @@ func checkWebhook(ctx *context.Context) (*ownerRepoCtx, *webhook.Webhook) {
 			settings.MessageTemplate = webhook_service.GetFeishuHook(w).MessageTemplate
 		}
 		ctx.Data["NotificationSettings"] = settings
+		if !loadNotificationTemplates(ctx, w.Type, settings.TemplateID) {
+			return nil, nil
+		}
 	}
 	return orCtx, w
 }

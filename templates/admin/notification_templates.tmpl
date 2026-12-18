@@ -1,0 +1,55 @@
+{{template "admin/layout_head" (dict "pageClass" "admin settings new webhook")}}
+<div class="admin-setting-content">
+	{{$base := print AppSubUrl "/-/admin/hooks/templates"}}
+	{{$item := .TemplateItem}}
+	<h2 class="ui header">{{ctx.Locale.Tr "admin.notification_templates"}}</h2>
+	<p>{{ctx.Locale.Tr "admin.template_intro"}}</p>
+	<div class="ui segment">
+		<div class="flex-divided-list">
+			{{range .NotificationTemplates}}
+				<div class="item tw-flex tw-flex-wrap tw-gap-2 tw-items-center">
+					<span class="ui basic label">{{.Kind}}</span>
+					<strong class="tw-break-all">{{.Name}}</strong>
+					<code class="tw-break-all">{{or .Events.BranchFilter "*"}}</code>
+					{{if .Archived}}<span class="ui label">{{ctx.Locale.Tr "admin.template_archived"}}</span>{{end}}
+					{{if .Builtin}}<span class="ui label">{{ctx.Locale.Tr "admin.template_builtin"}}</span>
+					{{else}}<a href="{{$base}}?id={{.ID}}#editor">{{ctx.Locale.Tr "edit"}}</a>{{end}}
+					<a href="{{$base}}?id={{.ID}}&amp;copy=1#editor">{{ctx.Locale.Tr "admin.template_copy"}}</a>
+				</div>
+			{{end}}
+		</div>
+	</div>
+	<h3 id="editor">{{if $item.ID}}{{ctx.Locale.Tr "admin.template_edit"}}{{else}}{{ctx.Locale.Tr "admin.template_new"}}{{end}}</h3>
+	<form class="ui form" method="post" action="{{$base}}">
+		<input type="hidden" name="template_id" value="{{$item.ID}}">
+		<input type="hidden" name="revision" value="{{$item.Revision}}">
+		<div class="two fields">
+			<div class="required field">
+				<label for="template-name">{{ctx.Locale.Tr "admin.template_name"}}</label>
+				<input id="template-name" name="name" required maxlength="80" value="{{$item.Name}}">
+			</div>
+			<div class="field">
+				<label for="template-kind">{{ctx.Locale.Tr "admin.template_kind"}}</label>
+				{{if $item.ID}}
+					<input id="template-kind" name="kind" readonly value="{{$item.Kind}}">
+				{{else}}
+					<select id="template-kind" name="kind">{{range .TemplateKinds}}<option value="{{.}}" {{if eq . $item.Kind}}selected{{end}}>{{.}}</option>{{end}}</select>
+				{{end}}
+			</div>
+		</div>
+		{{if $item.ID}}
+			<div class="field"><div class="ui checkbox"><input type="checkbox" name="archived" {{if $item.Archived}}checked{{end}}><label>{{ctx.Locale.Tr "admin.template_archive"}}</label></div></div>
+		{{end}}
+		<div class="field">
+			<label for="template-feishu-color">{{ctx.Locale.Tr "repo.settings.webhook.feishu_header_color"}}</label>
+			<input id="template-feishu-color" name="notification_feishu_header_color" value="{{$item.Settings.FeishuHeaderColor}}" placeholder="auto">
+		</div>
+		{{template "repo/settings/webhook/settings" .}}
+		<div class="field">
+			<button class="ui primary button">{{ctx.Locale.Tr "admin.template_save"}}</button>
+			<a class="ui basic button" href="{{$base}}">{{ctx.Locale.Tr "admin.template_new"}}</a>
+			<a href="{{AppSubUrl}}/-/admin/hooks">{{ctx.Locale.Tr "admin.hooks"}}</a>
+		</div>
+	</form>
+</div>
+{{template "admin/layout_footer" .}}

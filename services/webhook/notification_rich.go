@@ -22,6 +22,9 @@ import (
 
 // NotificationSettings is stored inside existing webhook metadata; routing and delivery IDs stay unchanged.
 type NotificationSettings struct {
+	TemplateID             string `json:"template_id,omitempty"`
+	ExcludeActors          string `json:"exclude_actors,omitempty"`
+	SkipSync               bool   `json:"skip_sync,omitempty"`
 	Style                  string `json:"style,omitempty"`
 	Language               string `json:"language,omitempty"`
 	TitleTemplate          string `json:"title_template,omitempty"`
@@ -97,7 +100,7 @@ func (n NotificationSettings) Validate() error {
 	if n.Color != "" && !regexp.MustCompile(`^#[0-9a-fA-F]{6}$`).MatchString(n.Color) {
 		return errors.New("notification color must use #RRGGBB")
 	}
-	for _, pattern := range []string{n.RepositoryFilter, n.ExcludeRepository, n.ActorFilter, n.TagFilter} {
+	for _, pattern := range []string{n.RepositoryFilter, n.ExcludeRepository, n.ActorFilter, n.ExcludeActors, n.TagFilter} {
 		if len(pattern) > 512 {
 			return errors.New("notification filter exceeds 512 bytes")
 		}
@@ -166,7 +169,7 @@ func NotificationMatches(settings NotificationSettings, payloadJSON []byte) (boo
 	for _, rule := range []struct {
 		pattern, value string
 		exclude        bool
-	}{{settings.RepositoryFilter, name, false}, {settings.ExcludeRepository, name, true}, {settings.ActorFilter, actor, false}} {
+	}{{settings.RepositoryFilter, name, false}, {settings.ExcludeRepository, name, true}, {settings.ActorFilter, actor, false}, {settings.ExcludeActors, actor, true}} {
 		if rule.pattern == "" {
 			continue
 		}
