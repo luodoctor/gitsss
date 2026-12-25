@@ -65,7 +65,10 @@ func checkPorts(_ context.Context, logger log.Logger, _ bool) error {
 		return nil
 	}
 	if setting.SSH.Port == 2222 {
-		logger.Warn("Git SSH advertises port 2222, which other Git servers and tools often bind; prefer a dedicated port such as 30000")
+		logger.Warn("Git SSH advertises port 2222, which other Git servers, jump hosts and tools often bind; prefer a dedicated port such as 30000")
+	}
+	if setting.SSH.Port == 22 {
+		logger.Warn("Git SSH advertises port 22, which belongs to the host's own sshd on most systems; prefer a dedicated port such as 30000")
 	}
 	if setting.SSH.Port != setting.SSH.ListenPort {
 		logger.Info("Git SSH advertises port %d and listens on %d, which is expected behind a container or NAT mapping", setting.SSH.Port, setting.SSH.ListenPort)

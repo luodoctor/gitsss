@@ -16,6 +16,10 @@ import (
 	gossh "golang.org/x/crypto/ssh"
 )
 
+// DefaultSSHPort avoids the host's own sshd on 22 and the jump-host convention on 2222,
+// so a fresh installation can expose Git over SSH without taking either port.
+const DefaultSSHPort = 30000
+
 var SSH = struct {
 	Disabled                              bool               `ini:"DISABLE_SSH"`
 	StartBuiltinServer                    bool               `ini:"START_SSH_SERVER"`
@@ -51,7 +55,7 @@ var SSH = struct {
 	Disabled:                      false,
 	StartBuiltinServer:            false,
 	Domain:                        "",
-	Port:                          22,
+	Port:                          DefaultSSHPort,
 	MinimumKeySizeCheck:           true,
 	MinimumKeySizes:               map[string]int{"ed25519": consts.AsymKeyMinBitsEC, "ed25519-sk": consts.AsymKeyMinBitsEC, "ecdsa": consts.AsymKeyMinBitsEC, "ecdsa-sk": consts.AsymKeyMinBitsEC, "rsa": consts.AsymKeyMinBitsRsa},
 	ServerHostKeys:                []string{"ssh/gitea.rsa", "ssh/gitea.ed25519", "ssh/gitea.ecdsa", "ssh/gogs.rsa"},
@@ -125,7 +129,7 @@ func loadSSHFrom(rootCfg ConfigProvider) {
 		}
 	}
 
-	SSH.Port = sec.Key("SSH_PORT").MustInt(22)
+	SSH.Port = sec.Key("SSH_PORT").MustInt(DefaultSSHPort)
 	SSH.ListenPort = sec.Key("SSH_LISTEN_PORT").MustInt(SSH.Port)
 	SSH.UseProxyProtocol = sec.Key("SSH_SERVER_USE_PROXY_PROTOCOL").MustBool(false)
 

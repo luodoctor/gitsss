@@ -1,5 +1,12 @@
 # Changelog
 
+## [GitSSS 1.20.4](https://github.com/neko233-com/gitsss/releases/tag/v1.20.4) - 2026-12-26
+
+* Change the default Git SSH port from 22 to 30000, so a fresh installation never takes the host's own sshd port and never takes 2222 either, which jump hosts commonly use. The built-in listener follows the same default because `SSH_LISTEN_PORT` defaults to `SSH_PORT`.
+* `gitsss doctor check --run check-ports` now also warns when the advertised Git SSH port is 22, next to the existing 2222 warning.
+* Update the installer default, the example configuration and every document to state 30000 as the default; container deployments keep listening on 22 inside and publishing 30000 outside.
+* An existing installation that leaves `SSH_PORT` unset will advertise and listen on 30000 after upgrading. Set `SSH_PORT` explicitly to keep an old port; no database, Git, LFS or storage migration is involved.
+
 ## [GitSSS 1.20.3](https://github.com/neko233-com/gitsss/releases/tag/v1.20.3) - 2026-12-25
 
 * Add `gitsss doctor check --run check-ports`, which binds the configured HTTP and Git SSH listen addresses, reports whether each one is free, distinguishes an occupied port from a container/NAT advertised-versus-listening mismatch, and warns when `SSH_PORT` is 2222.

@@ -179,7 +179,7 @@ git push -u origin main</code></pre>
       </div>
 
       <h2>Step 5: 配置 SSH 访问（可选）</h2>
-      <p>容器部署默认把 Git SSH 发布到宿主机 <code>30000</code>，容器内仍监听 22；原生安装使用 <code>app.ini</code> 的 <code>SSH_PORT</code>（未设置时默认 22）。端口是否可用可用 <code>gitsss doctor check --run check-ports</code> 排查。在 Web 界面的 <strong>Settings → SSH Keys</strong> 中添加公钥后：</p>
+      <p>Git SSH 默认端口为 <code>30000</code>：22 会被宿主机自身的 sshd 占用，2222 常被跳板机占用，所以两者都不默认使用。容器部署对外发布 <code>30000</code>（容器内监听 22），原生安装直接监听 <code>30000</code>。端口是否可用用 <code>gitsss doctor check --run check-ports</code> 排查。在 Web 界面的 <strong>Settings → SSH Keys</strong> 中添加公钥后：</p>
       <div class="code-block">
         <button class="copy-btn" onclick="copyCode(this)">Copy</button>
         <pre><code># SSH 克隆
@@ -197,7 +197,7 @@ Host gitsss
         <thead><tr><th>服务</th><th>端口</th><th>协议</th></tr></thead>
         <tbody>
           <tr><td>Web / API</td><td><code>5030</code></td><td>HTTP</td></tr>
-          <tr><td>SSH Git</td><td><code>30000</code></td><td>SSH（容器默认对外端口）</td></tr>
+          <tr><td>SSH Git</td><td><code>30000</code></td><td>SSH（默认端口）</td></tr>
           <tr><td>内部 Runner</td><td><code>8088</code></td><td>HTTP（仅 localhost）</td></tr>
         </tbody>
       </table>

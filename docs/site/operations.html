@@ -181,7 +181,7 @@ curl --fail http://127.0.0.1:3000/api/healthz</code></pre>
 
       <div class="callout callout-note">
         <span class="callout-label">SSH 端口</span>
-        <p>SSH 默认发布为 <code>30000</code>，避免与 macOS Remote Login 冲突。如需其他端口，在首次启动前设置 <code>GITSSS_SSH_PORT</code>。</p>
+        <p>SSH 默认端口为 <code>30000</code>：22 属于宿主机自身的 sshd，2222 是跳板机的常见默认端口，两者都不占用。容器内监听 22，对外发布 <code>30000</code>；原生安装直接监听 <code>30000</code>。如需其他端口，在首次启动前设置 <code>GITSSS_SSH_PORT</code>。</p>
       </div>
 
       <h2>端口排查</h2>
@@ -195,6 +195,7 @@ curl --fail http://127.0.0.1:3000/api/healthz</code></pre>
         <li><code>cannot bind</code>：端口已被其他进程或其他实例占用，换成空闲端口或在 <code>app.ini</code> 修正 <code>HTTP_PORT</code>／<code>SSH_PORT</code>。</li>
         <li>提示“advertises port X and listens on Y”：属于容器或 NAT 映射的正常形态，只要 <code>Y</code> 可绑定、映射指向 <code>Y</code> 即可。</li>
         <li>提示 2222 与其他 Git 服务冲突：把 <code>SSH_PORT</code> 改为专用端口，例如 <code>30000</code>。</li>
+        <li>提示广告端口是 22：22 属于宿主机自身的 sshd，同样应改为专用端口。</li>
       </ul>
 
       <hr>
