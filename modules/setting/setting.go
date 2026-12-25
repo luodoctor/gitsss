@@ -234,6 +234,7 @@ func LoadSettings() {
 	loadProjectFrom(CfgProvider)
 	loadMimeTypeMapFrom(CfgProvider)
 	loadFederationFrom(CfgProvider)
+	loadSchedulerFrom(CfgProvider)
 }
 
 // LoadSettingsForInstall initializes the settings for install

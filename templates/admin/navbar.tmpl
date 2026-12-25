@@ -126,6 +126,9 @@
 				<a class="{{if .PageIsAdminMonitorCron}}active {{end}}item" href="{{AppSubUrl}}/-/admin/monitor/cron">
 					{{ctx.Locale.Tr "admin.monitor.cron"}}
 				</a>
+				<a class="{{if .PageIsAdminScheduler}}active {{end}}item" href="{{AppSubUrl}}/-/admin/scheduler">
+					{{ctx.Locale.Tr "admin.scheduler"}}
+				</a>
 				<a class="{{if .PageIsAdminMonitorQueue}}active {{end}}item" href="{{AppSubUrl}}/-/admin/monitor/queue">
 					{{ctx.Locale.Tr "admin.monitor.queues"}}
 				</a>

@@ -1,5 +1,16 @@
 # Changelog
 
+## [GitSSS 1.21.0](https://github.com/neko233-com/gitsss/releases/tag/v1.21.0) - 2026-12-26
+
+* Add a distributed schedule center inside gitsss, in the shape of xxl-job or Airflow: executors register, pull work and report results over the existing web port, so no extra listener, database or credential store is needed.
+* Add three endpoints under `/-/scheduler/api`: `heartbeat`, `claim` (204 when idle) and `runs/{id}/finish`. Each executor authenticates with its own token, stored only as a SHA-256 hash and rotated from the admin page or CLI.
+* Add the admin page at `/-/admin/scheduler` with job editing, pause/resume, manual trigger, run history, executor liveness and one-time token display; add `gitsss admin sched` with matching `executor`, `job` and `runs` subcommands for scripts and CI.
+* Claiming is a single atomic update, so concurrent executors never run the same run twice; a manual trigger still runs on a paused job, queued cron runs of a paused job are cancelled instead of piling up, and a bad cron expression pauses the job with a logged reason instead of retrying every tick.
+* Accept five-field crontab, six-field with seconds, and descriptors such as `@every 1h`; default timeout is 1800 seconds and stored output is capped at 64 KiB.
+* Add migration 344 with the `sched_executor`, `sched_job` and `sched_run` tables. They are additive and stay outside Git, LFS and storage paths, so rollback is the previous binary.
+* Add `[scheduler] ENABLED`, default true. In a shared-database multi-instance deployment enable it on exactly one instance.
+* Document the protocol, the executor example and the operations notes in `docs/operations/scheduler.md` and `docs/site/scheduler.html`.
+
 ## [GitSSS 1.20.4](https://github.com/neko233-com/gitsss/releases/tag/v1.20.4) - 2026-12-26
 
 * Change the default Git SSH port from 22 to 30000, so a fresh installation never takes the host's own sshd port and never takes 2222 either, which jump hosts commonly use. The built-in listener follows the same default because `SSH_LISTEN_PORT` defaults to `SSH_PORT`.

@@ -39,6 +39,7 @@ import (
 	"github.com/neko233-com/gitsss/routers/web/repo"
 	"github.com/neko233-com/gitsss/routers/web/repo/actions"
 	repo_setting "github.com/neko233-com/gitsss/routers/web/repo/setting"
+	sched_api "github.com/neko233-com/gitsss/routers/web/sched"
 	shared_actions "github.com/neko233-com/gitsss/routers/web/shared/actions"
 	"github.com/neko233-com/gitsss/routers/web/shared/project"
 	"github.com/neko233-com/gitsss/routers/web/user"
@@ -774,6 +775,14 @@ func registerWebRoutes(m *web.Router, webAuth *AuthMiddleware) {
 
 	m.Get("/avatar/{hash}", user.AvatarByEmailHash)
 
+	// Schedule center executor API: each executor authenticates with its own token and
+	// shares the normal web port, so no extra listener is needed.
+	m.Group("/-/scheduler/api", func() {
+		m.Post("/heartbeat", sched_api.Heartbeat)
+		m.Post("/claim", sched_api.Claim)
+		m.Post("/runs/{id}/finish", sched_api.Finish)
+	})
+
 	adminReq := verifyAuthWithOptions(&common.VerifyOptions{SignInRequired: true, AdminRequired: true})
 
 	// ***** START: Admin *****
@@ -792,6 +801,20 @@ func registerWebRoutes(m *web.Router, webAuth *AuthMiddleware) {
 		m.Post("/updates", web.Bind(forms.AdminUpdateForm{}), admin.UpdatesPost)
 		m.Get("/lfs-gc", admin.LFSGC)
 		m.Post("/lfs-gc", web.Bind(forms.AdminLFSGCForm{}), admin.LFSGCPost)
+		m.Group("/scheduler", func() {
+			m.Get("", admin.SchedJobs)
+			m.Get("/jobs/new", admin.SchedJobNew)
+			m.Post("/jobs", admin.SchedJobPost)
+			m.Get("/jobs/{id}", admin.SchedJobEdit)
+			m.Post("/jobs/{id}/toggle", admin.SchedJobToggle)
+			m.Post("/jobs/{id}/run", admin.SchedJobRun)
+			m.Post("/jobs/{id}/delete", admin.SchedJobDelete)
+			m.Get("/runs", admin.SchedRuns)
+			m.Get("/executors", admin.SchedExecutors)
+			m.Post("/executors", admin.SchedExecutorCreate)
+			m.Post("/executors/{id}/rotate", admin.SchedExecutorRotate)
+			m.Post("/executors/{id}/delete", admin.SchedExecutorDelete)
+		})
 		m.Get("/org-share", admin.OrgShare)
 		m.Post("/org-share", admin.OrgSharePost)
 		m.Get("/daily-report", admin.DailyReportRetired)

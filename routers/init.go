@@ -52,6 +52,7 @@ import (
 	release_service "github.com/neko233-com/gitsss/services/release"
 	repo_service "github.com/neko233-com/gitsss/services/repository"
 	"github.com/neko233-com/gitsss/services/repository/archiver"
+	sched_service "github.com/neko233-com/gitsss/services/sched"
 	"github.com/neko233-com/gitsss/services/task"
 	"github.com/neko233-com/gitsss/services/uinotification"
 	"github.com/neko233-com/gitsss/services/webhook"
@@ -172,6 +173,8 @@ func InitWebInstalled(ctx context.Context) {
 
 	// Finally start up the cron
 	cron.Init(ctx)
+	// The schedule center dispatches to external executors over the web port.
+	sched_service.Init(ctx)
 }
 
 // NormalRoutes represents non install routes

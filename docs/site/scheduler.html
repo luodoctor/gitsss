@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>分布式调度中心 - gitsss</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header">
+    <a class="header-logo" href="index.html"><span>git</span>sss</a>
+    <nav class="header-nav">
+      <a href="getting-started.html">快速开始</a>
+      <a href="configuration.html">配置</a>
+      <a href="storage.html">存储</a>
+      <a href="migration.html">迁移</a>
+      <a href="actions.html">Actions</a>
+      <a href="development.html">开发</a>
+      <a href="virtualbox.html">vbox 验证</a>
+      <a href="https://github.com/neko233-com/gitsss">GitHub</a>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-heading">入门</div>
+        <a href="index.html">文档首页</a>
+        <a href="getting-started.html">快速开始</a>
+        <a href="identity-channels.html">第三方渠道接入</a>
+        <a href="configuration.html">配置参考</a>
+        <a href="enterprise.html">企业与组织</a>
+        <a href="collaboration.html">HTML Docs 与通知</a>
+        <a href="storage.html">存储与 Git LFS</a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-heading">部署</div>
+        <a href="migration.html">从 Gitea 迁移</a>
+        <a href="actions.html">离线 Actions</a>
+        <a href="operations.html">运维指南</a>
+        <a href="scheduler.html" class="active">分布式调度中心</a>
+        <a href="virtualbox.html">vbox 验证</a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-heading">开发</div>
+        <a href="development.html">开发指南</a>
+        <a href="architecture.html">架构设计</a>
+        <a href="workspace-centers.html">软件中心与研发统计</a>
+        <a href="extensions.html">扩展功能</a>
+        <a href="git-next.html">git-next 客户端</a>
+        <a href="agents.html">Agent 协作</a>
+      </div>
+    </aside>
+
+    <main class="content">
+      <h1>分布式调度中心</h1>
+      <p class="subtitle">xxl-job / Airflow 式的管理中心，内置于 gitsss，复用 Web 端口</p>
+
+      <div class="callout callout-note">
+        <span class="callout-label">为什么内置</span>
+        <p>定时任务通常要单独部署一套调度服务，还要给它开端口、配数据库、配鉴权。gitsss 已经有管理员体系、数据库和 HTTPS 入口，把调度器放进来就不用再维护第四套系统。</p>
+      </div>
+
+      <h2>模型：执行器拉取</h2>
+      <p>调度器每 5 秒扫描到期任务并写入待执行记录；执行器（业务服务）用出站 HTTP 心跳、领取、上报。执行器不需要公网入站端口，放在内网或 NAT 后面都能接入。</p>
+      <table class="table">
+        <thead><tr><th>角色</th><th>位置</th><th>职责</th></tr></thead>
+        <tbody>
+          <tr><td>调度器</td><td>gitsss 进程</td><td>到期入队、超时回收、停用清理</td></tr>
+          <tr><td>执行器</td><td>业务服务</td><td>心跳、领取任务、上报结果</td></tr>
+          <tr><td>管理界面</td><td><code>/-/admin/scheduler</code></td><td>任务与执行器管理、运行记录、令牌轮换</td></tr>
+        </tbody>
+      </table>
+
+      <h2>三个接口</h2>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code>POST /-/scheduler/api/heartbeat          # 声明存活与 handler 列表
+POST /-/scheduler/api/claim              # 领取一条任务，空闲返回 204
+POST /-/scheduler/api/runs/{id}/finish   # 上报结果
+
+Authorization: Bearer &lt;token&gt;</code></pre>
+      </div>
+      <p>令牌在执行器创建时只显示一次，库中只存 SHA-256。领取是单条 SQL 的原子更新，多执行器并发不会重复执行同一条任务；上报只能由领取者提交。</p>
+
+      <h2>任务表达式</h2>
+      <p>五段 crontab、带秒的六段、以及 <code>@every 1h</code>、<code>@daily</code> 都能用。任务可绑定到某个 handler；<code>executor_name</code> 留空表示任意声明了该 handler 的执行器都能接。超时默认 1800 秒，停用任务后仍可手工触发一次，已排队的 cron 记录会被标记为 canceled 而不是永久堆积。</p>
+
+      <h2>命令行</h2>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code>gitsss admin sched executor add --name agent-1 --handlers "report.daily,backup.run"
+gitsss admin sched job add --name report.daily --handler report.daily \
+  --schedule "*/30 9-18 * * 1-5" --params '{"day":"yesterday"}' --timeout 600
+gitsss admin sched job run --name report.daily
+gitsss admin sched runs --job report.daily --limit 20</code></pre>
+      </div>
+
+      <h2>运维要点</h2>
+      <ul>
+        <li>与页面共用 Web 端口，反向代理只转发一套规则。</li>
+        <li>多实例共享数据库时，只在一台开启 <code>[scheduler] ENABLED</code>，其余设为 false；领取本身是原子的，不会重复执行，但多余实例会造成重复入队。</li>
+        <li>表是新增的 <code>sched_</code> 前缀，回滚直接换回旧二进制即可，不涉及 Git、LFS 与存储路径。</li>
+        <li>排错顺序：执行器是否在线 → 运行记录的 error → 日志里 <code>Scheduler:</code> 前缀条目。</li>
+      </ul>
+      <p>协议细节、执行器示例代码与语义边界见仓库 <code>docs/operations/scheduler.md</code>。</p>
+    </main>
+  </div>
+
+  <script>
+  function copyCode(btn) {
+    const code = btn.parentElement.querySelector('code');
+    navigator.clipboard.writeText(code.textContent);
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 1500);
+  }
+  </script>
+</body>
+</html>

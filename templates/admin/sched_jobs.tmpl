@@ -1,0 +1,99 @@
+{{template "admin/layout_head" (dict "ctxData" . "pageClass" "admin")}}
+<div class="admin-setting-content">
+	<h4 class="ui top attached header">{{ctx.Locale.Tr "admin.scheduler"}}</h4>
+	<div class="ui attached segment">
+		<p>{{ctx.Locale.Tr "admin.scheduler.intro"}}</p>
+		<div class="ui three small statistics">
+			<div class="statistic">
+				<div class="value">{{.ExecutorOnline}}/{{.ExecutorCount}}</div>
+				<div class="label">{{ctx.Locale.Tr "admin.scheduler.executors_online"}}</div>
+			</div>
+			<div class="statistic">
+				<div class="value">{{.PendingRuns}}</div>
+				<div class="label">{{ctx.Locale.Tr "admin.scheduler.pending_runs"}}</div>
+			</div>
+			<div class="statistic">
+				<div class="value">{{.RunningRuns}}</div>
+				<div class="label">{{ctx.Locale.Tr "admin.scheduler.running_runs"}}</div>
+			</div>
+		</div>
+		<div class="ui divider"></div>
+		<a class="ui primary button" href="{{AppSubUrl}}/-/admin/scheduler/jobs/new">{{ctx.Locale.Tr "admin.scheduler.new_job"}}</a>
+		<a class="ui button" href="{{AppSubUrl}}/-/admin/scheduler/executors">{{ctx.Locale.Tr "admin.scheduler.executors"}}</a>
+		<a class="ui button" href="{{AppSubUrl}}/-/admin/scheduler/runs">{{ctx.Locale.Tr "admin.scheduler.runs"}}</a>
+	</div>
+	<div class="ui attached segment">
+		<table class="ui very basic table">
+			<thead>
+				<tr>
+					<th>{{ctx.Locale.Tr "admin.scheduler.job.name"}}</th>
+					<th>{{ctx.Locale.Tr "admin.scheduler.job.handler"}}</th>
+					<th>{{ctx.Locale.Tr "admin.scheduler.job.executor"}}</th>
+					<th>{{ctx.Locale.Tr "admin.scheduler.job.schedule"}}</th>
+					<th>{{ctx.Locale.Tr "admin.scheduler.job.next_run"}}</th>
+					<th>{{ctx.Locale.Tr "admin.scheduler.job.last_run"}}</th>
+					<th>{{ctx.Locale.Tr "admin.scheduler.job.status"}}</th>
+					<th>{{ctx.Locale.Tr "admin.scheduler.job.actions"}}</th>
+				</tr>
+			</thead>
+			<tbody>
+				{{range .Jobs}}
+				<tr>
+					<td><a href="{{AppSubUrl}}/-/admin/scheduler/jobs/{{.ID}}">{{.Name}}</a></td>
+					<td><code>{{.Handler}}</code></td>
+					<td>{{if .ExecutorName}}{{.ExecutorName}}{{else}}<span class="text grey">{{ctx.Locale.Tr "admin.scheduler.any_executor"}}</span>{{end}}</td>
+					<td><code>{{.Schedule}}</code></td>
+					<td>{{if .Enabled}}{{if .NextRun}}{{.NextRun.Format "2006-01-02 15:04:05"}}{{else}}-{{end}}{{else}}<span class="text grey">{{ctx.Locale.Tr "admin.scheduler.disabled"}}</span>{{end}}</td>
+					<td>{{if .LastRun}}{{.LastRun.Format "2006-01-02 15:04:05"}}{{else}}-{{end}}</td>
+					<td>{{if .LastStatus}}<span class="ui label">{{.LastStatus}}</span>{{else}}-{{end}}</td>
+					<td>
+						<form class="ui form" method="post" action="{{AppSubUrl}}/-/admin/scheduler/jobs/{{.ID}}/run" style="display:inline">
+							<button class="ui mini button" type="submit">{{ctx.Locale.Tr "admin.scheduler.run_now"}}</button>
+						</form>
+						<form class="ui form" method="post" action="{{AppSubUrl}}/-/admin/scheduler/jobs/{{.ID}}/toggle" style="display:inline">
+							<button class="ui mini button" type="submit">{{if .Enabled}}{{ctx.Locale.Tr "admin.scheduler.disable"}}{{else}}{{ctx.Locale.Tr "admin.scheduler.enable"}}{{end}}</button>
+						</form>
+						<form class="ui form" method="post" action="{{AppSubUrl}}/-/admin/scheduler/jobs/{{.ID}}/delete" style="display:inline" onsubmit="return confirm('{{ctx.Locale.Tr "admin.scheduler.confirm_delete"}}')">
+							<button class="ui mini red button" type="submit">{{ctx.Locale.Tr "admin.scheduler.delete"}}</button>
+						</form>
+					</td>
+				</tr>
+				{{else}}
+				<tr><td colspan="8">{{ctx.Locale.Tr "admin.scheduler.no_jobs"}}</td></tr>
+				{{end}}
+			</tbody>
+		</table>
+	</div>
+	<h4 class="ui top attached header">{{ctx.Locale.Tr "admin.scheduler.recent_runs"}}</h4>
+	<div class="ui attached segment">
+		<table class="ui very basic table">
+			<thead>
+				<tr>
+					<th>{{ctx.Locale.Tr "admin.scheduler.run.id"}}</th>
+					<th>{{ctx.Locale.Tr "admin.scheduler.job.name"}}</th>
+					<th>{{ctx.Locale.Tr "admin.scheduler.run.trigger"}}</th>
+					<th>{{ctx.Locale.Tr "admin.scheduler.run.executor"}}</th>
+					<th>{{ctx.Locale.Tr "admin.scheduler.run.status"}}</th>
+					<th>{{ctx.Locale.Tr "admin.scheduler.run.started"}}</th>
+					<th>{{ctx.Locale.Tr "admin.scheduler.run.duration"}}</th>
+				</tr>
+			</thead>
+			<tbody>
+				{{range .Runs}}
+				<tr>
+					<td>{{.ID}}</td>
+					<td>{{.JobName}}</td>
+					<td>{{.Trigger}}</td>
+					<td>{{if .ExecutorName}}{{.ExecutorName}}{{else}}-{{end}}</td>
+					<td>{{.Status}}</td>
+					<td>{{if .StartedUnix}}{{.StartedUnix.AsLocalTime.Format "2006-01-02 15:04:05"}}{{else}}-{{end}}</td>
+					<td>{{if .Duration}}{{.Duration}}{{else}}-{{end}}</td>
+				</tr>
+				{{else}}
+				<tr><td colspan="7">{{ctx.Locale.Tr "admin.scheduler.no_runs"}}</td></tr>
+				{{end}}
+			</tbody>
+		</table>
+	</div>
+</div>
+{{template "admin/layout_footer" .}}

@@ -30,6 +30,7 @@ func newAdminCommand() *cli.Command {
 			newSendMailCommand(),
 			newLFSGCCommand(),
 			newOrgShareCommand(),
+			newSchedCommand(),
 		},
 	}
 }

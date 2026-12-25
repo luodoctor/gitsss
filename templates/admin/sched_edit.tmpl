@@ -1,0 +1,48 @@
+{{template "admin/layout_head" (dict "ctxData" . "pageClass" "admin")}}
+<div class="admin-setting-content">
+	<h4 class="ui top attached header">{{if .IsNew}}{{ctx.Locale.Tr "admin.scheduler.new_job"}}{{else}}{{ctx.Locale.Tr "admin.scheduler.edit_job"}}{{end}}</h4>
+	<div class="ui attached segment">
+		<form class="ui form" method="post" action="{{AppSubUrl}}/-/admin/scheduler/jobs">
+			{{if not .IsNew}}<input type="hidden" name="id" value="{{.Job.ID}}">{{end}}
+			<div class="field">
+				<label for="sched-name">{{ctx.Locale.Tr "admin.scheduler.job.name"}}</label>
+				<input id="sched-name" name="name" value="{{.Job.Name}}" autocomplete="off" required>
+				<p class="help">{{ctx.Locale.Tr "admin.scheduler.job.name_help"}}</p>
+			</div>
+			<div class="field">
+				<label for="sched-handler">{{ctx.Locale.Tr "admin.scheduler.job.handler"}}</label>
+				<input id="sched-handler" name="handler" value="{{.Job.Handler}}" placeholder="report.daily" autocomplete="off" required>
+				<p class="help">{{ctx.Locale.Tr "admin.scheduler.job.handler_help"}}</p>
+			</div>
+			<div class="field">
+				<label for="sched-executor">{{ctx.Locale.Tr "admin.scheduler.job.executor"}}</label>
+				<input id="sched-executor" name="executor_name" value="{{.Job.ExecutorName}}" autocomplete="off">
+				<p class="help">{{ctx.Locale.Tr "admin.scheduler.job.executor_help"}}</p>
+			</div>
+			<div class="field">
+				<label for="sched-schedule">{{ctx.Locale.Tr "admin.scheduler.job.schedule"}}</label>
+				<input id="sched-schedule" name="schedule" value="{{.Job.Schedule}}" autocomplete="off" required>
+				<p class="help">{{ctx.Locale.Tr "admin.scheduler.job.schedule_help"}}</p>
+			</div>
+			<div class="field">
+				<label for="sched-params">{{ctx.Locale.Tr "admin.scheduler.job.params"}}</label>
+				<textarea id="sched-params" name="params" rows="4">{{.Job.Params}}</textarea>
+				<p class="help">{{ctx.Locale.Tr "admin.scheduler.job.params_help"}}</p>
+			</div>
+			<div class="field">
+				<label for="sched-timeout">{{ctx.Locale.Tr "admin.scheduler.job.timeout"}}</label>
+				<input id="sched-timeout" name="timeout_seconds" type="number" min="0" value="{{.Job.TimeoutSeconds}}">
+				<p class="help">{{ctx.Locale.Tr "admin.scheduler.job.timeout_help"}}</p>
+			</div>
+			<div class="field">
+				<div class="ui checkbox">
+					<input type="checkbox" name="enabled" value="true" {{if .Job.Enabled}}checked{{end}}>
+					<label>{{ctx.Locale.Tr "admin.scheduler.job.enabled"}}</label>
+				</div>
+			</div>
+			<button class="ui primary button" type="submit">{{ctx.Locale.Tr "admin.scheduler.save"}}</button>
+			<a class="ui button" href="{{AppSubUrl}}/-/admin/scheduler">{{ctx.Locale.Tr "admin.scheduler.back"}}</a>
+		</form>
+	</div>
+</div>
+{{template "admin/layout_footer" .}}

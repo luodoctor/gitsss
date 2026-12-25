@@ -421,6 +421,7 @@ func prepareMigrationTasks() []*migration {
 		newMigration(341, "Convert legacy MSSQL DATETIME columns to DATETIME2", v1_27.FixLegacyMSSQLDateTimeColumns),
 		newMigration(342, "Add scoped workflows schema", v1_27.AddScopedWorkflowsSchema),
 		newMigration(343, "Add organization file share tables", v1_27.AddOrgShareTables),
+	newMigration(344, "Add distributed scheduler tables", v1_27.AddSchedulerTables),
 	}
 	return preparedMigrations
 }
