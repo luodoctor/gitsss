@@ -1,5 +1,11 @@
 # Changelog
 
+## [GitSSS 1.20.3](https://github.com/neko233-com/gitsss/releases/tag/v1.20.3) - 2026-12-25
+
+* Add `gitsss doctor check --run check-ports`, which binds the configured HTTP and Git SSH listen addresses, reports whether each one is free, distinguishes an occupied port from a container/NAT advertised-versus-listening mismatch, and warns when `SSH_PORT` is 2222.
+* Document that 30000 is the container's published Git SSH port while a native installation keeps using `SSH_PORT` from `app.ini` (22 unless set), and how to read the port diagnostic.
+* Fix the VirtualBox helper guide to state the HTTP port the helper actually publishes (5030 instead of 3000). The helper now also passes `-GitSshPort` to the container's advertised port instead of a fixed value.
+
 ## [GitSSS 1.20.2](https://github.com/neko233-com/gitsss/releases/tag/v1.20.2) - 2026-12-25
 
 * Stop reserving host port 2222 for Git over SSH. Compose publishing, the VirtualBox helper and every installation document now default to 30000, so the host keeps 2222 free for other services.

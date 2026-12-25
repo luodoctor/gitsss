@@ -184,6 +184,19 @@ curl --fail http://127.0.0.1:3000/api/healthz</code></pre>
         <p>SSH 默认发布为 <code>30000</code>，避免与 macOS Remote Login 冲突。如需其他端口，在首次启动前设置 <code>GITSSS_SSH_PORT</code>。</p>
       </div>
 
+      <h2>端口排查</h2>
+      <p>端口被占用或客户端连不上时，先运行端口诊断，它会按当前 <code>app.ini</code> 逐项尝试绑定 HTTP 与 Git SSH 监听地址：</p>
+      <div class="code-block">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre><code>gitsss doctor check --run check-ports --config /etc/gitsss/app.ini</code></pre>
+      </div>
+      <ul>
+        <li><code>can bind</code>：地址空闲，可直接使用。</li>
+        <li><code>cannot bind</code>：端口已被其他进程或其他实例占用，换成空闲端口或在 <code>app.ini</code> 修正 <code>HTTP_PORT</code>／<code>SSH_PORT</code>。</li>
+        <li>提示“advertises port X and listens on Y”：属于容器或 NAT 映射的正常形态，只要 <code>Y</code> 可绑定、映射指向 <code>Y</code> 即可。</li>
+        <li>提示 2222 与其他 Git 服务冲突：把 <code>SSH_PORT</code> 改为专用端口，例如 <code>30000</code>。</li>
+      </ul>
+
       <hr>
 
       <h2>存储管理</h2>

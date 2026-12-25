@@ -111,6 +111,20 @@ for password login select `PreferredAuthentications=password` and
 `PubkeyAuthentication=no` on that connection. This does not change server policy
 or the account password.
 
+When a port looks occupied or a client cannot reach Git over SSH, run the port
+diagnostic against the live configuration. It tries to bind the configured HTTP
+and Git SSH listen addresses and names the conflict:
+
+```bash
+gitsss doctor check --run check-ports --config /etc/gitsss/app.ini
+```
+
+`can bind` means the address is free. `cannot bind` means another process or
+instance owns the port. A message that Git SSH advertises one port and listens on
+another is the normal container or NAT shape; only the listening port must be
+free and mapped. The check also warns when `SSH_PORT` is 2222, which other Git
+services commonly bind.
+
 Incremental Git sync records a private per-target checkpoint in the mirror cache.
 It rejects any independent destination ref changes before writing, including a
 destination-only branch. Keep the same cache between runs. A cache without a
