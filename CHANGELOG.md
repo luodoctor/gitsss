@@ -1,5 +1,10 @@
 # Changelog
 
+## [GitSSS 1.20.2](https://github.com/neko233-com/gitsss/releases/tag/v1.20.2) - 2026-12-25
+
+* Stop reserving host port 2222 for Git over SSH. Compose publishing, the VirtualBox helper and every installation document now default to 30000, so the host keeps 2222 free for other services.
+* Keep the in-container SSH listener on 22 and only move the published host port and the `GITSSS_SSH_PORT` default. Existing repositories, credentials, database version and storage paths are unchanged; an existing deployment keeps its current port until `SSH_PORT` in `app.ini` is edited.
+
 ## [GitSSS 1.20.1](https://github.com/neko233-com/gitsss/releases/tag/v1.20.1) - 2026-12-18
 
 * Add a site-wide library of channel-specific notification templates with creation, duplication, editing, archiving and import from a saved hook. Link repository, organization, personal, default and system notifications or keep independent settings. Destinations, credentials, activation and repository filters stay local.

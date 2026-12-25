@@ -23,7 +23,7 @@ Use the helper from the gitsss repository root on Windows PowerShell:
 ```
 
 The helper uses `vbox run` with the GitSSS image's native entrypoint,
-`127.0.0.1:3000` for HTTP, `127.0.0.1:2222` for Git SSH, and a persistent
+`127.0.0.1:3000` for HTTP, `127.0.0.1:30000` for Git SSH, and a persistent
 `%LOCALAPPDATA%\gitsss\vbox-data` directory mounted at `/data`. It does not
 invoke Docker or Compose. Use `-KeepRunning` with `verify` to leave the
 service running, `logs` to inspect it, and `remove` to remove only the

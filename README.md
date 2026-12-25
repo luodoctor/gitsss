@@ -78,7 +78,7 @@ The installer loads local image archives with `--pull never`; it does not pull a
 | Self-registration | Disabled |
 | Anonymous browsing | Disabled |
 | Web port | `5030` |
-| SSH port | `2222` |
+| SSH port | `30000` |
 | Root URL | `http://localhost:5030/` |
 | Initial administrator | `root` |
 | Initial password | `root` |

@@ -9,7 +9,7 @@ param(
     [ValidateRange(1, 65535)]
     [int]$HttpPort = 5030,
     [ValidateRange(1, 65535)]
-    [int]$GitSshPort = 2222,
+    [int]$GitSshPort = 30000,
     [switch]$KeepRunning
 )
 
@@ -75,7 +75,7 @@ function Invoke-VboxRun {
         "--env", "USER_UID=1000",
         "--env", "USER_GID=1000",
         "--env", "GITSSS__server__HTTP_PORT=$HttpPort",
-        "--env", "GITSSS__server__SSH_PORT=2222",
+        "--env", "GITSSS__server__SSH_PORT=$GitSshPort",
         "--env", "GITSSS__server__SSH_LISTEN_PORT=22",
         "--env", "GITSSS__server__LFS_START_SERVER=true",
         "--env", "GITSSS__security__INSTALL_LOCK=false",

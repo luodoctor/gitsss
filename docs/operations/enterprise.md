@@ -105,7 +105,7 @@ The Git check creates disposable repositories/users/keys and removes them; run
 Agent dispatch/rerun operations require `--apply`; status is read-only.
 
 The server's operating-system SSH account, password and port 22 are independent
-of GitSSS's Git SSH listener (default 2222) and remain unchanged. An SSH client
+of GitSSS's Git SSH listener (default 30000) and remain unchanged. An SSH client
 that offers many agent keys can exhaust OpenSSH's per-connection attempt limit;
 for password login select `PreferredAuthentications=password` and
 `PubkeyAuthentication=no` on that connection. This does not change server policy

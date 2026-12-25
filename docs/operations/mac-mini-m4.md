@@ -34,7 +34,7 @@ docker compose ps
 curl --fail http://127.0.0.1:3000/api/healthz
 ```
 
-HTTP uses port 3000. SSH is published as 2222 by default to avoid colliding
+HTTP uses port 3000. SSH is published as 30000 by default to avoid colliding
 with macOS Remote Login. Set `GITSSS_SSH_PORT` before first start if another
 external SSH port is required.
 

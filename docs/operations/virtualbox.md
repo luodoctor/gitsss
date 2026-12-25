@@ -43,7 +43,7 @@ vbox 导入，不需要 Docker：
 验证 helper 使用 `vbox run`，也可以直接让原始 Compose 文件通过 vbox 工作：
 
 - HTTP 映射到 `127.0.0.1:3000`；
-- Git SSH 映射到 `127.0.0.1:2222`；
+- Git SSH 映射到 `127.0.0.1:30000`；
 - `%LOCALAPPDATA%\gitsss\vbox-data` 以卷映射挂载到 `/data`；
 - 使用 GitSSS 镜像的 `/usr/local/bin/gitsss` 入口直接启动 Web 进程；
 - 通过 `/api/healthz` 等待服务就绪。

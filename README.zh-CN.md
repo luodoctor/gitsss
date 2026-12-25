@@ -77,7 +77,7 @@ vbox 本身不启动也不依赖 Docker Desktop 或 Docker daemon。
 | 项目 | 默认值 |
 | --- | --- |
 | Web 端口 | `5030` |
-| SSH 端口 | `2222` |
+| SSH 端口 | `30000` |
 | 默认地址 | `http://localhost:5030/` |
 | 初始管理员 | `root` |
 | 初始密码 | `root` |

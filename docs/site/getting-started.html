@@ -179,16 +179,16 @@ git push -u origin main</code></pre>
       </div>
 
       <h2>Step 5: 配置 SSH 访问（可选）</h2>
-      <p>SSH 默认端口为 <code>2222</code>。在 Web 界面的 <strong>Settings → SSH Keys</strong> 中添加公钥后：</p>
+      <p>SSH 默认端口为 <code>30000</code>。在 Web 界面的 <strong>Settings → SSH Keys</strong> 中添加公钥后：</p>
       <div class="code-block">
         <button class="copy-btn" onclick="copyCode(this)">Copy</button>
         <pre><code># SSH 克隆
-git clone ssh://git@git.example.internal:2222/root/my-project.git
+git clone ssh://git@git.example.internal:30000/root/my-project.git
 
 # 或配置 ~/.ssh/config 简化
 Host gitsss
   HostName git.example.internal
-  Port 2222
+  Port 30000
   User git</code></pre>
       </div>
 
@@ -197,7 +197,7 @@ Host gitsss
         <thead><tr><th>服务</th><th>端口</th><th>协议</th></tr></thead>
         <tbody>
           <tr><td>Web / API</td><td><code>5030</code></td><td>HTTP</td></tr>
-          <tr><td>SSH Git</td><td><code>2222</code></td><td>SSH</td></tr>
+          <tr><td>SSH Git</td><td><code>30000</code></td><td>SSH</td></tr>
           <tr><td>内部 Runner</td><td><code>8088</code></td><td>HTTP（仅 localhost）</td></tr>
         </tbody>
       </table>

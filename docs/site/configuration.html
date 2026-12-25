@@ -104,7 +104,7 @@
           <tr><td><code>[server] HTTP_ADDITIONAL_PORTS</code></td><td>空</td><td>额外 HTTP 监听端口，逗号分隔；Docker 还需发布对应端口</td></tr>
           <tr><td><code>GITSSS_HTTP_BIND</code></td><td><code>0.0.0.0</code></td><td>HTTP 绑定地址</td></tr>
           <tr><td><code>GITSSS_ROOT_URL</code></td><td><code>http://localhost:5030/</code></td><td>站点根 URL</td></tr>
-          <tr><td><code>GITSSS_SSH_PORT</code></td><td><code>2222</code></td><td>宿主机 SSH 端口</td></tr>
+          <tr><td><code>GITSSS_SSH_PORT</code></td><td><code>30000</code></td><td>宿主机 SSH 端口</td></tr>
           <tr><td><code>GITSSS_SSH_BIND</code></td><td><code>0.0.0.0</code></td><td>SSH 绑定地址</td></tr>
           <tr><td><code>GITSSS_DATA_VOLUME</code></td><td><code>gitsss-data</code></td><td>Docker 数据卷名</td></tr>
           <tr><td><code>GITSSS_UID</code></td><td><code>1000</code></td><td>容器内用户 UID</td></tr>
@@ -159,7 +159,7 @@ PATH = /data/gitsss/org-share</code></pre></div>
         <thead><tr><th>端口</th><th>用途</th><th>绑定</th></tr></thead>
         <tbody>
           <tr><td><code>5030</code></td><td>Web 界面、API、HTTP Git</td><td><code>0.0.0.0</code></td></tr>
-          <tr><td><code>2222</code></td><td>SSH Git</td><td><code>0.0.0.0</code></td></tr>
+          <tr><td><code>30000</code></td><td>SSH Git</td><td><code>0.0.0.0</code></td></tr>
           <tr><td><code>8088</code></td><td>Actions Runner 内部通信</td><td><code>127.0.0.1</code>（仅本机）</td></tr>
         </tbody>
       </table>

@@ -9,7 +9,7 @@ services:
       GITSSS__server__ROOT_URL: ${GITSSS_ROOT_URL:-http://localhost:5030/}
       GITSSS__server__HTTP_PORT: ${GITSSS_HTTP_PORT:-5030}
       GITSSS__server__LFS_START_SERVER: "true"
-      GITSSS__server__SSH_PORT: ${GITSSS_SSH_PORT:-2222}
+      GITSSS__server__SSH_PORT: ${GITSSS_SSH_PORT:-30000}
       GITSSS__server__SSH_LISTEN_PORT: 22
       GITSSS__repository__ALLOW_FORK_INTO_SAME_OWNER: ${GITSSS_ALLOW_FORK_INTO_SAME_OWNER:-true}
       GITSSS__security__INSTALL_LOCK: "true"
@@ -25,7 +25,7 @@ services:
       GITSSS_ACTIONS_CONTAINER_OPTIONS: ${GITSSS_ACTIONS_CONTAINER_OPTIONS:---cpus=4 --memory=8g --pids-limit=2048}
     ports:
       - "${GITSSS_HTTP_BIND:-0.0.0.0}:${GITSSS_HTTP_PORT:-5030}:${GITSSS_HTTP_PORT:-5030}"
-      - "${GITSSS_SSH_BIND:-0.0.0.0}:${GITSSS_SSH_PORT:-2222}:22"
+      - "${GITSSS_SSH_BIND:-0.0.0.0}:${GITSSS_SSH_PORT:-30000}:22"
       - "127.0.0.1:8088:8088"
     volumes:
       - gitsss-data:/data
